@@ -1,8 +1,33 @@
 <!--
-  콘체르토 매니저 · 배포 화면 목업 v0.48 (2026-11-18)
+  콘체르토 매니저 · 배포 화면 목업 v0.49 (2026-11-30)
   색·컴포넌트 규격은 워크스페이스 목업 v0.33 를 그대로 따른다. 이 파일에서 토큰을 새로 만들지 않는다.
 
   ── 변경 ────────────────────────────────────────
+  ── v0.49 (2026-11-30) ──
+  · DEP-L01 v0.49 · 배포 정책 v0.38 과 같은 버전이다.
+  · 요청 분배 기준은 02 자원 고급 그대로 둔다. 화면이 02 자원에 구현되어 있어 03 게이트웨이로 옮기는 안은 이번 버전에 넣지 않았다(CON-1399).
+  · 주요 이벤트는 서버가 저장한 사건을 배포 상태와 관계없이 최신순으로 보인다. 남은 사건이 없으면 `기록된 이벤트가 없습니다.`(DEP-L01 7.6 · CNTO-27).
+    생성 중 · 생성 실패 · 중지됨 · 외부 배포에도 그 상태까지의 사건 샘플을 두었다. 외부 배포는 등록만 남는다.
+    데모 바 `주요 이벤트: 없음` 으로 빈 상태를 본다. 저장을 시작하기 전에 만든 배포가 이렇게 보인다. 실제 화면에는 없는 검토용 처리다.
+  · 동작 확인 토큰 한도 초과: `API Key의 토큰 사용 한도를 넘었습니다. 다음 기간에 다시 시도해 주세요.` 키 거절과 나눠 응답 자리에 둔다(DEP-L01 5.3 · 6장 · CNTO-45).
+    데모 바 `동작 확인: 한도 초과` 로 본다.
+  · 설정 변경 저장 거절(운영룸 한도 초과): 모달 상단에 `배분 가능한 가속기를 넘어 저장할 수 없습니다. 레플리카 수를 줄여 주세요.`
+    입력값은 남긴다. 일시중지해도 다시 시작할 때 같은 한도에 걸려 자원 부족 거절과 나눈다(DEP-L01 5.3 · CNTO-39). 데모 바 `설정 저장: 한도 초과 거절` 로 본다.
+  · 요청 분배 기준 도움말: `기본은 레플리카에 차례대로 나눕니다.`(배포 정책 4.8 기본값 행). 정책의 「점수 기준」은 화면 말이 아니라 쓰지 않는다(공통정책 7.9).
+  · 직접 설정 가중치를 1~9 정수로. 쓰지 않는 기준은 끔으로 둔다. 끈 칸의 기본 가중치는 1이다.
+    문구 `1에서 9 사이의 정수로 입력해 주세요.` · `기준을 하나 이상 켜 주세요.`(DEP-L01 5.3).
+  · 접두 캐시를 끈 열은 첫 요청 분산을 비활성으로 두고 그 열 아래에 `첫 요청 분산은 접두 캐시와 함께 켤 때만 쓸 수 있습니다.`
+    첫 요청 분산을 켠 채 접두 캐시를 끄면 첫 요청 분산도 끈다. NPU로 바꾸면 접두 캐시 · 첫 요청 분산을 끈다(DEP-L01 5.3 · 배포 정책 4.8).
+    모든 열이 꺼졌으면 사유 한 줄, 한 열만이면 열 이름을 붙인다. NPU면 접두 캐시를 켤 수 없어 이 사유 대신 NPU 사유만 둔다.
+    기본에서 직접 설정으로 열면 첫 요청 분산만 켜진 차트 기본값이 이 조합에 걸려 켠 기준 없이 열린다. 기본은 점수 기준 없이 동작하므로(배포 정책 4.8 기본값 행) 같은 상태다.
+  · 게이트웨이 · 요청 분배 사유를 일곱 가지로: 연결 중 · 연결 지연 · 설정 오류 · 게이트웨이 반영 실패 · 요청 분배 반영 중 · 라우터 준비 중 · 요청 분배 반영 실패.
+    상태 배지 도움말 · 패널 · 상세에 하나만 보인다. 순서는 설정 오류 → 반영 실패(게이트웨이 · 요청 분배) → 연결 지연 → 요청 분배 반영 중 → 라우터 준비 중 → 연결 중(DEP-L01 5.3 「사유가 겹칠 때」).
+    문서가 순서를 정하지 않은 쌍(게이트웨이 반영 실패와 요청 분배 반영 실패, 연결 지연과 요청 분배 반영 중, 라우터 준비 중과 연결 중)은 검토용으로 위 순서에 두었다.
+    데모 바 `게이트웨이 · 요청 분배 사유` 로 고른다. 요청 분배만 바꿔 저장하면 잠시 반영 중 사유를 보인다. 검토용 처리이며 실제 화면에는 없다.
+  · 04 검수 플랫폼 기본값: 토크나이저 연동 `접두 캐시를 켤 때만 사용`, KV 캐시 블록 크기 128(배포 정책 5.4). 값 칸이라 문장 대신 짧게 쓴다.
+  · 벤치마크 결과 리포트 가속기 행의 메모리 평균 · 최대를 KV 캐시 사용률 평균 · 최대(%)로. 2026-11-21 전 실행 이력은 메모리(GB) 그대로다(DEP-L01 7.4 · CON-1426).
+    샘플 한 건(실행 중 두 건 · 완료 한 건)의 시작 일시를 2026-11 로 옮겨 두 단위를 함께 보인다.
+
   ── v0.48 (2026-11-18) ──
   · DEP-L01 v0.48 · 배포 정책 v0.37 과 같은 버전이다.
   · 엔진 인자 목록(처리량·배치)에서 `--pipeline-parallel-size` · `--data-parallel-size` 를 뺐다. 4.0에서 받지 않는 인자로 막는다.
@@ -842,12 +867,15 @@
  16. 상용 API 연동이 배포 목록에 나오는지, 워크스페이스에서만 관리하는지
      → 닫음(v0.43). 4.0 제외(배포 정책 2.2)
  17. 외부 배포의 엔드포인트가 클러스터 내부 주소인 이유. 외부 호출용 주소가 따로 있는지
+     → 닫음(v0.49). 따로 만든 주소는 없고 그 배포가 스스로 알리는 주소를 그대로 보인다. 알리지 않으면 등록된 안쪽 주소다
+       (DEP-L01 댓글 2026-11-26 · 백엔드 dev 48693f8b8)
  18. 서빙 엔진(vLLM·Triton)을 배포 시 고르는지, 모델에 딸려 정해지는지 — 기술문서 1.3 에 엔진 카탈로그가 있다
      → 닫음(v0.33). 배포 생성에서 고르지 않는다. 모델과 가속기에 따라 자동으로 정해진다(배포 정책 2.3 ·
        DEP-L01 5.1 · CON-685)
  19. 담당자 컬럼을 생성자로 바꿔도 되는지 — 권한은 워크스페이스 역할을 따르고 여기는 기록이다
  20. `Terminate` 가 배포 삭제인지 파드 종료인지
  21. 주요 이벤트 요약에 남길 범위 — 상태 전이만인지 오류 로그도 포함인지
+     → 닫음(v0.49). 상태 전이 · 사용자 행위 · 지연 · 실패. 오류 원문 로그는 넣지 않는다(DEP-L01 7.6 · CNTO-27)
  22. 알람 규칙(기술문서 11장)이 배포별인지 플랫폼 전역인지
  23. 외부 배포의 담당자 — 가져온 사람을 기록하는지, 계속 비워 두는지
  24. 가져오기 실행 후 화면 — 목록으로 돌아가는지 결과를 따로 보여주는지
@@ -2558,12 +2586,19 @@ body.panel-on .cardgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
   <button class="br" onclick="setBmRep('error',this)">오류</button>
   <button class="br" onclick="setBmRep('dlfail',this)">내려받기 실패</button>
   <!-- v0.47 · 검토용 분기. 실제 화면에는 없다 -->
-  <span class="demo-label" style="margin-left:12px;">게이트웨이 반영:</span>
-  <button class="gf on" onclick="setGwFail(false,this)">반영</button>
-  <button class="gf" onclick="setGwFail(true,this)">반영 실패</button>
-  <span class="demo-label" style="margin-left:12px;">게이트웨이 연결:</span>
-  <button class="gc on" onclick="setGwConn(false,this)">완료</button>
-  <button class="gc" onclick="setGwConn(true,this)">연결 중</button>
+  <!-- v0.49 · 게이트웨이 · 요청 분배 사유. 검토용 분기이며 실제 화면에는 없다 -->
+  <span class="demo-label" style="margin-left:12px;">게이트웨이 · 요청 분배 사유:</span>
+  <select id="gwrSel" onchange="setGwr(this.value)">
+    <option value="">없음</option>
+    <option value="conn">연결 중</option>
+    <option value="delay">연결 지연</option>
+    <option value="cfgerr">설정 오류</option>
+    <option value="gwfail">게이트웨이 반영 실패</option>
+    <option value="rtapply">요청 분배 반영 중</option>
+    <option value="router">라우터 준비 중</option>
+    <option value="rtfail">요청 분배 반영 실패</option>
+    <option value="rtfail,conn">겹침: 요청 분배 반영 실패 + 연결 중</option>
+  </select>
   <span class="demo-label" style="margin-left:12px;">클러스터 가속기:</span>
   <button class="ca on" onclick="setClAcc('ok',this)">정상</button>
   <button class="ca" onclick="setClAcc('mig',this)">MIG 없음</button>
@@ -2579,6 +2614,8 @@ body.panel-on .cardgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
   <button class="cr" onclick="setCfgRej(true,this)">조건 거절</button>
   <button class="cr" onclick="setCfgShort(this)">자원 부족</button>
   <button class="cr" onclick="setCfgShortRej(this)">자원 부족 거절</button>
+  <!-- v0.49 · 검토용 처리. 실제 화면에는 없다 -->
+  <button class="cr" onclick="setCfgQuotaRej(this)">한도 초과 거절</button>
   <span class="demo-label" style="margin-left:12px;">지표 소스:</span>
   <button class="sr on" onclick="setSrc('ok',this)">정상</button>
   <button class="sr" onclick="setSrc('unavailable',this)">수집 불가</button>
@@ -2597,6 +2634,12 @@ body.panel-on .cardgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
   <!-- v0.40 · 검토용 처리. 실제 화면에는 없다 -->
   <span class="demo-label" style="margin-left:12px;">동작 확인:</span>
   <button onclick="demoKeyReject()">키 거절</button>
+  <!-- v0.49 · 검토용 처리. 실제 화면에는 없다 -->
+  <button onclick="demoKeyQuota()">한도 초과</button>
+  <!-- v0.49 · 검토용 처리. 실제 화면에는 없다. 저장을 시작하기 전에 만든 배포처럼 남은 사건이 없을 때다 -->
+  <span class="demo-label" style="margin-left:12px;">주요 이벤트:</span>
+  <button class="evn on" onclick="setEvNone(false,this)">있음</button>
+  <button class="evn" onclick="setEvNone(true,this)">없음</button>
   <!-- v0.41 · 검토용 처리. 실제 화면에는 없다 -->
   <span class="demo-label" style="margin-left:12px;">배포 실행:</span>
   <button onclick="demoDeployRej()">캐싱 안 된 모델로 거절</button>
@@ -2922,28 +2965,43 @@ function failText(d){ return FAILR[d.reason] || '기동 중 문제가 생겼습�
    강제 삭제는 최고 관리자 · 워크스페이스 관리자만(배포 정책 9장). 할 수 없는 역할에는 조치 대신 문의를 안내한다(UI 문구 규칙 2) */
 function stalled(d){ return !!d && d.st==='삭제 중' && !!d.stalled; }
 function canForce(){ return role==='super' || role==='admin'; }
-/* v0.47 · 게이트웨이 설정 반영 실패(DEP-L01 5.3). 상태는 정상 그대로 두고 사유를 붙인다. 사유 값은 노출하지 않는다(공통정책 7.9) */
-function gwFail(d){ return !!d && d.st==='정상' && !!d.gwFail; }
-function gwFailText(){
-  return canDeploy()? '게이트웨이 설정이 반영되지 않았습니다. 설정 변경에서 다시 저장해 주세요.'
-                    : '게이트웨이 설정이 반영되지 않았습니다. 워크스페이스 관리자에게 문의해 주세요.';
-}
-/* v0.47 · 게이트웨이 연결 중(배포 정책 3.1 · DEP-L01 5.3). 상태는 바꾸지 않고 사유를 붙인다. 역할과 관계없이 같은 문구다 */
+/* v0.49 · 게이트웨이 · 요청 분배 사유(배포 정책 2.6 · 3.1 · 4.8 · DEP-L01 5.3). 상태는 정상 그대로 두고 사유를 붙인다.
+   사유 값은 화면에 쓰지 않는다(공통정책 7.9). 게이트웨이에 연결하는 자체 배포에만 둔다 — 외부 배포는 붙이지 않는다.
+   겹치면 하나만 보인다. 설정 오류는 가려지지 않고, 반영 실패는 반영 중 · 라우터 준비 중 · 연결 중 · 연결 지연보다,
+   요청 분배 반영 중은 연결 중 · 라우터 준비 중보다 앞선다(DEP-L01 5.3 「사유가 겹칠 때」).
+   문서가 정하지 않은 쌍은 아래 순서에 둔 검토용 처리다 */
 const GW_CONN='게이트웨이에 연결하고 있습니다. 연결이 끝나면 호출할 수 있습니다.';
-function gwConn(d){ return !!d && d.st==='정상' && !!d.gwConn; }
-function setGwConn(v,btn){
-  const i=DEPS.findIndex(function(x){ return x.st==='정상' && x.type!=='외부 배포'; });
-  DEPS.forEach(function(x){ x.gwConn=false; }); if(v && i>=0) DEPS[i].gwConn=true;
-  document.querySelectorAll('#demoBar .gc').forEach(function(b){ b.classList.remove('on'); });
-  if(btn) btn.classList.add('on');
-  if(v && i>=0) openDetailAt(i); else if(view==='detail') drawDetail(); else render();
+const GWR={
+  cfgerr: {lv:'crit', t:'게이트웨이 설정을 찾지 못해 호출할 수 없습니다.'},
+  /* 반영 실패 둘은 다시 저장할 수 있는 역할(편집자 이상)과 뷰어의 문구가 갈린다. 그 화면에서 못 하는 일을 요청하지 않는다(UI 문구 규칙 5.4) */
+  gwfail: {lv:'warn', fix:true, t:'게이트웨이 설정이 반영되지 않았습니다.'},
+  rtfail: {lv:'warn', fix:true, t:'요청 분배 설정이 반영되지 않았습니다.'},
+  delay:  {lv:'warn', t:'게이트웨이 연결이 지연되고 있습니다. 연결이 끝나면 호출할 수 있습니다.'},
+  rtapply:{lv:'info', t:'요청 분배 설정을 반영하고 있습니다. 반영되는 동안 일부 요청이 실패할 수 있습니다.'},
+  router: {lv:'info', t:'요청 분배를 준비하고 있습니다. 준비가 끝나면 호출할 수 있습니다.'},
+  conn:   {lv:'info', t:GW_CONN}
+};
+const GWR_ORDER=['cfgerr','gwfail','rtfail','delay','rtapply','router','conn'];
+function gwrKey(d){
+  if(!d || d.st!=='정상' || d.type==='외부 배포' || !d.gwr || !d.gwr.length) return '';
+  return GWR_ORDER.find(function(k){ return d.gwr.indexOf(k)>=0; }) || '';
 }
-function setGwFail(v,btn){
+function gwrText(k){
+  const g=GWR[k]; if(!g) return '';
+  if(!g.fix) return g.t;
+  return g.t+(canDeploy()? ' 설정 변경에서 다시 저장해 주세요.' : ' 워크스페이스 관리자에게 문의해 주세요.');
+}
+/* 상세에서만 조치 버튼을 둔다. 패널은 조회 전용이다(REQ-DEP-018) */
+function gwrBox(d,withAct){
+  const k=gwrKey(d); if(!k) return '';
+  const act=(withAct && GWR[k].fix && canDeploy())? '<button class="btn ghost sm" onclick="openCfg('+DEPS.indexOf(d)+')">설정 변경</button>' : '';
+  return alertBox(GWR[k].lv,'',gwrText(k),act,false);
+}
+function setGwr(v){
   const i=DEPS.findIndex(function(x){ return x.st==='정상' && x.type!=='외부 배포'; });
-  DEPS.forEach(function(x){ x.gwFail=false; }); if(v && i>=0) DEPS[i].gwFail=true;
-  document.querySelectorAll('#demoBar .gf').forEach(function(b){ b.classList.remove('on'); });
-  if(btn) btn.classList.add('on');
-  if(v && i>=0) openDetailAt(i); else if(view==='detail') drawDetail(); else render();
+  DEPS.forEach(function(x){ x.gwr=[]; });
+  if(v && i>=0){ DEPS[i].gwr=v.split(','); openDetailAt(i); }
+  else if(view==='detail') drawDetail(); else render();
 }
 function stallText(){
   return canForce()? '자원 정리가 늦어지고 있습니다. 관리자가 강제 삭제할 수 있습니다.'
@@ -3156,8 +3214,8 @@ function stBadge(st, withTip, d){
   const b='<span class="stbadge '+(RB[st]||'mu')+'">'+st+'</span>';
   /* v0.40 · 삭제 지연 사유는 목록에서도 배지 도움말로 보인다(DEP-L01 5.3) */
   if(stalled(d)) return '<span class="tip-anchor stwrap">'+b+'<span class="tip">'+ST_DESC[st]+' '+stallText()+'</span></span>';
-  if(gwFail(d)) return '<span class="tip-anchor stwrap">'+b+'<span class="tip">'+gwFailText()+'</span></span>';
-  if(gwConn(d)) return '<span class="tip-anchor stwrap">'+b+'<span class="tip">'+GW_CONN+'</span></span>';
+  /* v0.49 · 게이트웨이 · 요청 분배 사유는 하나만(DEP-L01 5.3) */
+  if(gwrKey(d)) return '<span class="tip-anchor stwrap">'+b+'<span class="tip">'+gwrText(gwrKey(d))+'</span></span>';
   /* 정상은 사유를 붙이지 않는다. 문제 없는 값에 설명을 달면 볼 것이 없는데 열게 된다
      (워크스페이스 목업이 활성일 때 툴팁을 붙이지 않는 것과 같은 기준) */
   if(!withTip || st==='정상' || !ST_DESC[st]) return b;
@@ -3288,8 +3346,7 @@ function openPanel(i){
     b.push(alertBox('crit','요청을 처리하지 못하고 있습니다.','조치는 상세 화면에서 확인합니다.',
       '<button class="btn ghost sm" onclick="openDetail()">상세 열기</button>', false));
   /* v0.40 · 삭제 지연. 강제 삭제는 상세 · 행 메뉴에서 한다 — 패널은 조회 전용이다 */
-  if(gwFail(d)) b.push(alertBox('warn','',gwFailText(),'',false));
-  if(gwConn(d)) b.push(alertBox('info','',GW_CONN,'',false));
+  if(gwrKey(d)) b.push(gwrBox(d,false));
   if(stalled(d))
     b.push(alertBox('warn','',stallText(), canForce()? '<button class="btn ghost sm" onclick="openDetail()">상세 열기</button>' : '', false));
   if(d.st==='생성 실패')
@@ -3481,10 +3538,8 @@ function drawDetail(){
    + (needDiag(d)? diagBox(d) : '')
    /* v0.40 · 삭제 지연 안내(DEP-L01 5.3) */
    + (stalled(d)? '<div style="margin-bottom:14px">'+alertBox('warn','',stallText(),'',false)+'</div>' : '')
-   /* v0.47 · 게이트웨이 설정 반영 실패(DEP-L01 5.3) */
-   /* v0.47 · 게이트웨이 연결 중(DEP-L01 5.3) */
-   + (gwConn(d)? '<div style="margin-bottom:14px">'+alertBox('info','',GW_CONN,'',false)+'</div>' : '')
-   + (gwFail(d)? '<div style="margin-bottom:14px">'+alertBox('warn','',gwFailText(), canDeploy()? '<button class="btn ghost sm" onclick="openCfg('+DEPS.indexOf(d)+')">설정 변경</button>' : '',false)+'</div>' : '')
+   /* v0.49 · 게이트웨이 · 요청 분배 사유(DEP-L01 5.3). 반영 실패는 다시 저장할 수 있는 역할에 설정 변경을 둔다 */
+   + (gwrKey(d)? '<div style="margin-bottom:14px">'+gwrBox(d,true)+'</div>' : '')
    /* 요약 카드 — 상세에 들어와 탭을 열기 전에 알아야 하는 것만 둔다.
       무엇을 서비스하나 · 어디로 호출하나 · 몇 개 떠 있나.
       아래 본문에서 같은 값을 다시 쓰지 않는다 */
@@ -3567,6 +3622,8 @@ function tstBlock(d){
 let TST={q:'', a:'', err:'', ms:0, ti:0, to:0, dim:0, rdy:'', key:'', keyErr:''};
 /* v0.40 · 키 거절 데모 — 다음 보내기 한 번을 게이트웨이 거절로 돌려준다. 실제 화면에는 없는 검토용 처리다 */
 let TST_REJECT=false;
+/* v0.49 · 검토용: 키의 토큰 사용 한도를 넘어 게이트웨이가 거절한 경우(DEP-L01 5.3 · CNTO-45). 실제 화면에는 없다 */
+let TST_QUOTA=false;
 /* 예시 — 무엇을 넣으면 되는지 보여준다. 누르면 입력란에 들어간다 */
 const TSTEX=['안녕하세요','한국의 수도는?','다음 문장을 영어로 번역해 줘: 오늘 날씨가 좋다'];
 /* 동작 확인은 상세 개요 탭에 있다. 목록 render 가 아니라 상세를 다시 그려야 입력 · 응답이 보인다 */
@@ -3592,6 +3649,10 @@ function tstSend(){
   if(TST_REJECT && d && d.auth){
     TST_REJECT=false; TST.a=''; TST.err='API Key가 올바르지 않거나 이 배포를 호출할 수 없는 키입니다. 키를 확인해 주세요.'; tstRedraw(); return;
   }
+  /* v0.49 · 토큰 한도 초과는 키 거절과 나눠 안내한다. 키가 잘못된 것으로 읽히지 않게 한다(DEP-L01 5.3 · 워크스페이스 정책 7장 · CNTO-45) */
+  if(TST_QUOTA && d && d.auth){
+    TST_QUOTA=false; TST.a=''; TST.err='API Key의 토큰 사용 한도를 넘었습니다. 다음 기간에 다시 시도해 주세요.'; tstRedraw(); return;
+  }
   /* 시안이라 정해진 응답을 돌려준다. 실제로는 운영룸 게이트웨이를 거쳐 엔드포인트를 부른다 */
   TST.err=''; TST.a='안녕하세요. 무엇을 도와드릴까요?';
   TST.ms=845; TST.ti=12; TST.to=28;
@@ -3599,6 +3660,14 @@ function tstSend(){
 }
 function tstKeyOn(el){ TST.key=el.value; }
 /* 실제 화면에는 없는 검토용 처리다. 인증을 켠 정상 자체 배포의 개요를 열고 다음 보내기 한 번을 거절로 돌려준다 */
+/* v0.49 · 실제 화면에는 없는 검토용 처리다. 키 거절과 같은 배포를 열고 다음 보내기 한 번을 토큰 한도 초과로 돌려준다 */
+function demoKeyQuota(){
+  const sb=document.querySelector('#demoBar .st'); setState('default', sb);
+  if(!canDeploy()) setRole('editor');
+  const i=DEPS.findIndex(function(x){ return x.type==='자체 배포' && x.st==='정상' && x.auth; });
+  TST_QUOTA=true; openDetailAt(i);
+  TST.q='안녕하세요'; TST.key='sk-demo-key'; TST.a=''; TST.err=''; drawDetail();
+}
 function demoKeyReject(){
   const sb=document.querySelector('#demoBar .st'); setState('default', sb);
   if(!canDeploy()) setRole('editor');
@@ -3776,6 +3845,14 @@ function healthBadge(d){
   return sb ? '<span class="stbadge mu">'+sb[0]+'</span>'
             : '<span class="stbadge '+(HB[d.health]||'mu')+'">'+d.health+'</span>';
 }
+/* v0.49 · 검토용: 남은 사건이 없는 배포. 실제 화면에는 없다 */
+let EV_NONE=false;
+function setEvNone(v,btn){
+  EV_NONE=v;
+  document.querySelectorAll('#demoBar .evn').forEach(function(b){ b.classList.remove('on'); });
+  if(btn) btn.classList.add('on');
+  if(cur) drawDetail();
+}
 function dMonitor(d){
   const pods = hasPods(d);
   const sb = srcBadge(d);
@@ -3791,7 +3868,24 @@ function dMonitor(d){
      오류도 사건으로 기록하고 원문은 섞지 않는다 — 원문을 섞으면 두 화면의 구분이 사라진다.
      전체 로그로 가는 경로는 4.1 범위라 두지 않는다(v0.34).
      실시간 원문 로그는 웹소켓으로 흘리는 다른 화면이다. API 호출 지점도 다르다 */
-  const EV = d.st==='오류'
+  /* v0.49 · 서버가 저장한 사건을 배포 상태와 관계없이 최신순으로 보인다(DEP-L01 7.6 · CNTO-27).
+     상태 전이 · 사용자 행위 · 지연 · 실패를 남기고, 외부 배포는 등록만 남는다. 파드 경고와 준비된 레플리카 수의 변화는 남기지 않는다.
+     아래 샘플은 상태마다 그 상태까지 있었을 사건을 둔 검토용 값이다. 문장은 서버가 만든다 */
+  const EV = EV_NONE ? []
+    : d.type==='외부 배포'
+    ? [['17:40','외부 배포를 등록했습니다.']]
+    : d.st==='생성 중'
+    ? [['17:40','배포 생성을 요청했습니다.'],
+       ['17:40','배포를 기동하고 있습니다.']]
+    : d.st==='생성 실패'
+    ? [['17:40','배포 생성을 요청했습니다.'],
+       ['17:40','배포를 기동하고 있습니다.'],
+       ['17:46','배포 생성에 실패했습니다.','bad']]
+    : d.st==='중지됨'
+    ? [['17:40','배포를 기동했습니다.'],
+       ['17:42','배포가 정상 상태가 되었습니다.'],
+       ['19:05','배포를 일시중지했습니다.']]
+    : d.st==='오류'
     ? [['17:40','배포를 기동했습니다.'],
        ['17:42','레플리카 2개 중 1개가 준비되었습니다.'],
        ['17:48','레플리카 1개가 기동에 실패했습니다.','bad'],
@@ -3851,13 +3945,13 @@ function dMonitor(d){
    + '</div></div>'
    + '<div class="dsec"><h4>주요 이벤트'+tip('배포에 일어난 일만 모아 보여줍니다.')+'</h4>'
    /* 주요 이벤트는 지표가 아니라 배포에 일어난 일이라 소스 상태와 무관하게 보인다 */
-   + (pods
+   + (EV.length
       ? '<ul class="evlist">'
         + EV.map(function(e){
             return '<li'+(e[2]==='bad'?' class="bad"':'')+'><span class="tm">'+e[0]+'</span><span class="msg">'+e[1]+'</span></li>';
           }).join('')
         + '</ul>'
-      : '<div class="emptyline">기동 중이 아니라 기록할 이벤트가 없습니다.</div>')
+      : '<div class="emptyline">기록된 이벤트가 없습니다.</div>')
    /* 원문 로그·구간별 처리 시간은 모니터링 소관이다(8/19 회의).
       전체 로그·추론 트레이스로 가는 진입점은 4.1 범위라 두지 않는다(v0.34) */
    + '</div>';
@@ -3871,15 +3965,18 @@ function dMonitor(d){
 /* 벤치마크 실행 이력 — 데모 데이터. 상태가 정상인 배포에만 둔다 */
 /* 실행 중은 완료·전체 요청 수로 진행을 알린다 — 오래 걸리는 작업이라 끝났는지 화면에서 봐야 한다(명세 28).
    완료 건은 요약 리포트를 함께 담는다. 이력의 두 값만으로는 판단이 서지 않는다(명세 29) */
+/* v0.49 · 벤치마크 가속기 값. 없으면 - (DEP-L01 7.4) */
+function bmV(v,u){ return (v===null || v===undefined || v==='')? '<span class="dash">-</span>' : v+u; }
 const BM=[
   /* 실행자는 중단 권한을 가르는 값이다. 편집자는 본인 실행만 중단한다(배포 정책 7.2).
      본인 실행·남의 실행을 함께 볼 수 있게 실행 중 두 건을 둔다. 실제 화면에는 없는 검토용 값이다 */
-  {st:'실행 중', engine:'AIPerf',  at:'2026-08-20 11:12:23', done:34, total:100, by:'성유진(yj.seong)'},
-  {st:'실행 중', engine:'AIPerf',  at:'2026-08-20 10:40:40', done:71, total:100, by:'임승주(sj.lim)'},
-  {st:'완료',   engine:'AIPerf',  at:'2026-08-17 14:02:57', by:'성유진(yj.seong)', upd:'2026-08-17 17:02:14', ttft:186, tps:'42.8',
-   /* 부하 구간의 GPU 지표를 성능값과 한 세트로 저장한다(2026-09-14 확인) */
+  {st:'실행 중', engine:'AIPerf',  at:'2026-11-23 11:12:23', done:34, total:100, by:'성유진(yj.seong)'},
+  {st:'실행 중', engine:'AIPerf',  at:'2026-11-23 10:40:40', done:71, total:100, by:'임승주(sj.lim)'},
+  {st:'완료',   engine:'AIPerf',  at:'2026-11-22 14:02:57', by:'성유진(yj.seong)', upd:'2026-11-22 17:02:14', ttft:186, tps:'42.8',
+   /* 부하 구간의 GPU 지표를 성능값과 한 세트로 저장한다(2026-09-14 확인).
+      v0.49 · 2026-11-21 부터는 메모리 자리가 KV 캐시 사용률(%)이다. kv 가 그 값이다(DEP-L01 7.4 · CON-1426) */
    rep:{req:100, ok:100, ttft:{avg:186, p95:241}, tpot:{avg:11.4, p95:16.2}, tps:'42.8', dur:'3시간 0분',
-        gpu:{util:{avg:78, max:94}, mem:{avg:62.4, max:71.8}, pw:{avg:248, max:301}}}},
+        gpu:{util:{avg:78, max:94}, kv:{avg:64, max:82}, pw:{avg:248, max:301}}}},
   {st:'완료',   engine:'AIPerf',  at:'2026-08-12 09:31:31', by:'임승주(sj.lim)', upd:'2026-08-12 12:31:48', ttft:203, tps:'39.1',
    rep:{req:100, ok:98,  ttft:{avg:203, p95:288}, tpot:{avg:12.9, p95:19.4}, tps:'39.1', dur:'3시간 0분',
         gpu:{util:{avg:71, max:88}, mem:{avg:58.2, max:66.1}, pw:{avg:231, max:284}}}},
@@ -4092,12 +4189,17 @@ function openBmRep(ix){
        모니터링은 실시간 추이를 보는 화면이고 여기는 그 구간의 고정 스냅샷이라 다르다 */
     + (r.gpu
        ? '<div class="dsec" style="margin:12px 0 0"><h4>가속기'
+         /* v0.49 · 어느 이력이 메모리(GB)이고 어느 이력이 KV 캐시 사용률(%)인지는 항목 이름이 말한다. 도움말에 날짜를 쓰지 않는다 */
          + tip('벤치마크를 돌린 구간의 값입니다. 실시간 추이는 모니터링에서 확인합니다.')+'</h4>'
          + '<dl class="dl">'
          + '<dt>사용률 평균</dt><dd>'+r.gpu.util.avg+' %</dd>'
          + '<dt>사용률 최대</dt><dd>'+r.gpu.util.max+' %</dd>'
-         + '<dt>메모리 평균</dt><dd>'+r.gpu.mem.avg+' GB</dd>'
-         + '<dt>메모리 최대</dt><dd>'+r.gpu.mem.max+' GB</dd>'
+         /* v0.49 · 2026-11-21 부터 KV 캐시 사용률(%), 그 전 이력은 메모리(GB)다. 값이 없으면 - (DEP-L01 7.4 · CON-1426) */
+         + (r.gpu.kv
+            ? '<dt>KV 캐시 사용률 평균</dt><dd>'+bmV(r.gpu.kv.avg,' %')+'</dd>'
+              + '<dt>KV 캐시 사용률 최대</dt><dd>'+bmV(r.gpu.kv.max,' %')+'</dd>'
+            : '<dt>메모리 평균</dt><dd>'+bmV(r.gpu.mem && r.gpu.mem.avg,' GB')+'</dd>'
+              + '<dt>메모리 최대</dt><dd>'+bmV(r.gpu.mem && r.gpu.mem.max,' GB')+'</dd>')
          + '<dt>전력 평균</dt><dd>'+r.gpu.pw.avg+' W</dd>'
          + '<dt>전력 최대</dt><dd>'+r.gpu.pw.max+' W</dd>'
          + '</dl>'
@@ -4144,10 +4246,11 @@ const WSTEPS=[
    조정할 수 없다는 것과 볼 수 없다는 것은 다르다.
    진행 중에는 값이 바뀌지 않아 좌측에 상시 두지 않는다 */
 const WLOCKED=[
-  /* 요청 분배 기준은 고급 설정에서 받는다(회의 4.6 — 라우팅 스케줄러 가중치를 포함한다) */
-  {t:'토크나이저 연동', v:'사용'},
+  /* 요청 분배 기준은 02 자원 고급 설정에서 받는다(회의 4.6 — 라우팅 스케줄러 가중치를 포함한다) */
+  /* v0.49 · 서버 값에 맞췄다(배포 정책 5.4) */
+  {t:'토크나이저 연동', v:'접두 캐시를 켤 때만 사용'},
   {t:'스케줄러 권한',  v:'사용'},
-  {t:'KV 캐시 블록 크기', v:'64'},
+  {t:'KV 캐시 블록 크기', v:'128'},
   /* 가속기 할당 방식(DRA/디바이스 플러그인)은 배포마다 고르는 값이 아니라
      클러스터 속성에 따라 고정된다. 콘체르토 표준은 DRA(4.4 확정) —
      그래서 자원 단계 고급에서 제거하고 여기 읽기 전용으로만 남긴다 */
@@ -4169,6 +4272,10 @@ const RT_CRIT=[
   {k:'ld', t:'부하 기반', d:'대기 중인 요청이 적은 레플리카로 보냅니다.'}
 ];
 const RT_NPU='NPU 가속기는 접두 캐시 기준을 쓸 수 없습니다.';
+/* v0.49 · 첫 요청 분산은 접두 캐시와 함께 켤 때만 쓴다(배포 정책 4.8 직접 설정 행 · DEP-L01 5.3) */
+const RT_FR='첫 요청 분산은 접두 캐시와 함께 켤 때만 쓸 수 있습니다.';
+/* v0.49 · 라벨 도움말. 생성 03 게이트웨이 · 설정 변경이 같이 쓴다(배포 정책 4.8 기본값 행) */
+const RT_TIP='요청을 어느 레플리카로 보낼지 정하는 기준입니다. 기본은 레플리카에 차례대로 나눕니다. 권장은 접두 캐시 · 첫 요청 분산 · 부하 기반을 함께 씁니다.';
 const RT_TOPO='서빙 방식이 바뀌어 요청 분배 가중치를 기본값으로 다시 채웠습니다.';
 const RT_REC_PD='권장은 단일 서빙에서만 쓸 수 있어 기본으로 되돌렸습니다.';
 function rtCols(topo){ return topo==='pd'? [['pre','프리필'],['dec','디코드']] : [['single','']]; }
@@ -4176,20 +4283,24 @@ function rtDef(mode,topo){
   const w={};
   rtCols(topo).forEach(function(c){
     if(mode==='rec' && topo!=='pd') w[c[0]]={pc:[true,'2'], fr:[true,'1'], ld:[true,'1']};
-    else w[c[0]]={pc:[false,'0'], fr:[true, c[0]==='dec'?'3':'1'], ld:[false,'0']};
+    /* 기본은 차트 기본값(첫 요청 분산만 · 단일 1 · 프리필 1 · 디코드 3)이다. 끈 칸의 가중치는 1로 채워 둔다 — 켜면 바로 1~9 안이다 */
+    else w[c[0]]={pc:[false,'1'], fr:[true, c[0]==='dec'?'3':'1'], ld:[false,'1']};
   });
   return w;
 }
 function rtClone(w){ return JSON.parse(JSON.stringify(w)); }
-function rtWOk(v){ return /^\d$/.test(String(v).trim()); }
-/* 열마다 오류. 가중치 형식이 먼저, 그다음 켠 기준 없음 · 합 0 */
+/* v0.49 · 가중치는 1~9 정수(배포 정책 4.8). 쓰지 않는 기준은 끔으로 둔다 */
+function rtWOk(v){ return /^[1-9]$/.test(String(v).trim()); }
+/* 접두 캐시가 꺼진 열은 첫 요청 분산도 끈다 */
+function rtFrFix(o){ Object.keys(o.rw||{}).forEach(function(c){ const col=o.rw[c]; if(col.fr && col.fr[0] && !(col.pc && col.pc[0])) col.fr[0]=false; }); }
+/* 열마다 오류. 가중치 형식이 먼저, 그다음 켠 기준 없음 */
 function rtErrs(o,topo){
   const e={};
   rtCols(topo).forEach(function(c){
     const col=o.rw[c[0]]||{};
     const on=RT_CRIT.filter(function(r){ return col[r.k] && col[r.k][0]; });
-    if(on.some(function(r){ return !rtWOk(col[r.k][1]); })) e[c[0]]='0에서 9 사이의 정수로 입력해 주세요.';
-    else if(!on.length || on.reduce(function(s,r){ return s+(+col[r.k][1]); },0)<1) e[c[0]]='기준을 하나 이상 켜고 가중치를 1 이상 입력해 주세요.';
+    if(on.some(function(r){ return !rtWOk(col[r.k][1]); })) e[c[0]]='1에서 9 사이의 정수로 입력해 주세요.';
+    else if(!on.length) e[c[0]]='기준을 하나 이상 켜 주세요.';
   });
   return e;
 }
@@ -4209,7 +4320,9 @@ function rtAdjust(o,topo,npu){
   }
   if(npu && !o.rtNpu){
     if(o.rt==='rec'){ o.rt='default'; o.rw=rtDef('default',topo); }
-    Object.keys(o.rw).forEach(function(c){ if(o.rw[c].pc) o.rw[c].pc=[false,'0']; });
+    /* v0.49 · 접두 캐시를 끄면 첫 요청 분산도 끈다(배포 정책 4.8 NPU 행) */
+    Object.keys(o.rw).forEach(function(c){ if(o.rw[c].pc) o.rw[c].pc[0]=false; });
+    rtFrFix(o);
   }
   o.rtNpu=npu;
 }
@@ -4219,9 +4332,16 @@ function rtMode(s,v){
   const o=rtObj(s), topo=o.rtTopo;
   /* 직접 설정은 직전 선택의 값을 채워 연다(배포 정책 4.8) */
   if(v!=='custom') o.rw=rtDef(v,topo);
+  /* v0.49 · 기본에서 열면 첫 요청 분산만 켜진 값이라 켠 기준 없이 열린다 — 기본은 점수 기준 없이 동작한다(배포 정책 4.8 기본값 행) */
+  else rtFrFix(o);
   o.rt=v; o.rtNote=''; rtRedraw(s);
 }
-function rtOn(s,c,k,on){ const o=rtObj(s); o.rw[c][k][0]=on; o.rtNote=''; rtRedraw(s); }
+function rtOn(s,c,k,on){
+  const o=rtObj(s); o.rw[c][k][0]=on; o.rtNote='';
+  /* v0.49 · 첫 요청 분산을 켠 채 접두 캐시를 끄면 첫 요청 분산도 끈다. 사유는 그 열 아래에 남는다(DEP-L01 5.3) */
+  if(k==='pc' && !on) rtFrFix(o);
+  rtRedraw(s);
+}
 function rtW(s,c,k,v){ const o=rtObj(s); o.rw[c][k][1]=v; }
 /* 생성 02 자원 고급 · 설정 변경 자원 섹션이 같이 쓴다. showErr 는 오류를 보일 때인지 */
 function rtHtml(s,showErr){
@@ -4239,19 +4359,30 @@ function rtHtml(s,showErr){
       + '</tr></thead><tbody>'
       + RT_CRIT.map(function(r){
           const off=npu && r.k==='pc';
+          /* v0.49 · 첫 요청 분산은 그 열의 접두 캐시가 켜져 있을 때만 고를 수 있다 */
+          const frOff=function(c){ return r.k==='fr' && !(o.rw[c[0]].pc && o.rw[c[0]].pc[0]); };
           return '<tr style="border-top:1px solid var(--border)"><td style="padding:6px 4px;white-space:nowrap'+(off?';color:var(--muted-foreground)':'')+'">'+r.t+tip(r.d)+'</td>'
             + cols.map(function(c){
-                const cell=o.rw[c[0]][r.k];
+                const cell=o.rw[c[0]][r.k], dis=off||frOff(c);
                 return '<td style="padding:6px 4px;white-space:nowrap"><label class="chk" style="display:inline-flex;align-items:center;gap:6px">'
-                  + '<input type="checkbox"'+(cell[0]?' checked':'')+(off?' disabled':'')+' onchange="rtOn(\''+s+'\',\''+c[0]+'\',\''+r.k+'\',this.checked)"><span class="cbx"></span></label> '
+                  + '<input type="checkbox"'+(cell[0]?' checked':'')+(dis?' disabled':'')+' onchange="rtOn(\''+s+'\',\''+c[0]+'\',\''+r.k+'\',this.checked)"><span class="cbx"></span></label> '
                   + '<input class="inp'+(errs[c[0]] && cell[0] && !rtWOk(cell[1])?' err':'')+'" style="width:52px;display:inline-block;margin-left:6px" inputmode="numeric" value="'+cell[1]+'"'
-                  + (off||!cell[0]?' disabled':'')+' oninput="rtW(\''+s+'\',\''+c[0]+'\',\''+r.k+'\',this.value)" onblur="rtRedraw(\''+s+'\')"></td>'
+                  + (dis||!cell[0]?' disabled':'')+' oninput="rtW(\''+s+'\',\''+c[0]+'\',\''+r.k+'\',this.value)" onblur="rtRedraw(\''+s+'\')"></td>'
                   + '<td style="padding:6px 4px;color:var(--muted-foreground);min-width:44px">'+rtShare(o.rw[c[0]],r.k)+'</td>';
               }).join('')
             + '</tr>';
         }).join('')
       + '</tbody></table>'
-      + cols.map(function(c){ return errs[c[0]]? '<p class="ferr">'+(c[1]? c[1]+': ' : '')+errs[c[0]]+'</p>' : ''; }).join('');
+      + cols.map(function(c){ return errs[c[0]]? '<p class="ferr">'+(c[1]? c[1]+': ' : '')+errs[c[0]]+'</p>' : ''; }).join('')
+      /* v0.49 · 접두 캐시가 꺼진 열의 첫 요청 분산 사유(DEP-L01 5.3). 모든 열이 꺼졌으면 한 줄, 한 열만이면 열 이름을 앞에 둔다.
+         NPU는 접두 캐시를 켤 수 없어 이 사유를 두지 않는다 — 할 수 없는 조치를 안내하지 않는다. NPU 사유가 아래에 있다 */
+      + (function(){
+          if(npu) return '';
+          const offc=cols.filter(function(c){ return !(o.rw[c[0]].pc && o.rw[c[0]].pc[0]); });
+          if(!offc.length) return '';
+          if(offc.length===cols.length) return '<div class="hint">'+RT_FR+'</div>';
+          return offc.map(function(c){ return '<div class="hint">'+c[1]+': '+RT_FR+'</div>'; }).join('');
+        })();
   }
   const note=[];
   if(npu) note.push(RT_NPU);
@@ -4867,8 +4998,8 @@ function drawWiz(){
 const WADV={0:'고급 설정', 1:'고급 설정', 2:'고급 설정'};
 function wAdvCount(i){
   if(i===0) return argCount();
-  if(i===1) return (WF.rt!=='default' ? 1 : 0) + (WF.share!=='none' ? 1 : 0) + (WF.ng && !NG_EMPTY ? 1 : 0);
-  if(i===2) return (String(WF.timeout).trim()?1:0);
+  if(i===1) return (WF.share!=='none' ? 1 : 0) + (WF.ng && !NG_EMPTY ? 1 : 0);
+  if(i===2) return (WF.rt!=='default' ? 1 : 0) + (String(WF.timeout).trim()?1:0);
   return 0;
 }
 function wPane(){
@@ -4896,7 +5027,7 @@ function wAfterHead(html,box){
 }
 /* v0.47 · 배포 전 검사 ✕ 사유 줄을 누르면 그 값을 정한 단계로 가서 입력 칸으로 스크롤 · 포커스한다.
    칸이 고급 설정 안에 있으면 고급 설정을 펼친다. 칸이 화면에 없으면 단계 제목 아래 알림 박스로 간다(REQ-DEP-107 · DEP-L01 7.3) */
-const W_ADVF={maxLen:'modelAdv', args:'modelAdv', share:'resAdv', mpsComp:'resAdv', mpsMem:'resAdv', ng:'resAdv', rt:'resAdv', timeout:'gwAdv'};
+const W_ADVF={maxLen:'modelAdv', args:'modelAdv', share:'resAdv', mpsComp:'resAdv', mpsMem:'resAdv', ng:'resAdv', rt:'gwAdv', timeout:'gwAdv'};
 function wJump(step,key){
   wShown['_v'+step]=true;
   if(key && W_ADVF[key]) wAdv[W_ADVF[key]]=true;
@@ -5398,7 +5529,7 @@ function paneResAdv(){
   return wHead('고급 설정','비워 두면 플랫폼 기본값으로 동작합니다.')
    + '<div style="max-width:520px">'
    /* v0.47 · 기본 · 권장 · 직접 설정(REQ-DEP-108 · 배포 정책 4.8). 옛 기준 4종(캐시 적중 우선 등)은 뺐다 */
-   +   '<div class="fld"><label>요청 분배 기준'+tip('요청을 어느 레플리카로 보낼지 정하는 기준입니다. 기본은 첫 요청 분산만 씁니다. 권장은 접두 캐시 · 첫 요청 분산 · 부하 기반을 함께 씁니다.')+'</label>'
+   +   '<div class="fld"><label>요청 분배 기준'+tip(RT_TIP)+'</label>'
    +     rtHtml('W', !!wErrOf('rt'))
    +   '</div>'
    +   shareFields()
@@ -6070,8 +6201,13 @@ let CFG_SHORT_REJ=false;
 function setCfgShortRej(btn){
   setCfgRej(false,btn); CFG_SHORT_REJ=true;
 }
+/* v0.49 · 검토용: 바꾼 값의 가속기 총수가 운영룸에 배분 가능한 가속기를 넘어 백엔드가 저장을 거절하는 경우(DEP-L01 5.3 · CNTO-39). 실제 화면에는 없다 */
+let CFG_QUOTA_REJ=false;
+function setCfgQuotaRej(btn){
+  setCfgRej(false,btn); CFG_QUOTA_REJ=true;
+}
 function setCfgRej(v,btn){
-  CFG_REJ=v; CFG_SHORT=false; CFG_SHORT_REJ=false;
+  CFG_REJ=v; CFG_SHORT=false; CFG_SHORT_REJ=false; CFG_QUOTA_REJ=false;
   document.querySelectorAll('#demoBar .cr').forEach(function(b){ b.classList.remove('on'); });
   if(btn) btn.classList.add('on');
   if(!canDeploy()) setRole('editor');
@@ -6196,9 +6332,9 @@ function drawCfg(){
        cfgSel('ng',[['','선택 안 함']].concat(NODE_GROUPS.map(function(g){ const own=((d.ng||dcg[0])===g)? (d.gpu||0)*(d.tgt||1) : 0;
          return [g,g+(NG_FREE[g]!==undefined? ' · 잔여 '+(NG_FREE[g]+own)+'장' : ''),dcg.indexOf(g)<0]; })))+(anyDis?'<div class="hint">'+NG_DIS+'</div>':''));
   }
-  /* v0.47 · 요청 분배 기준. 생성 02 자원과 같은 칸 · 같은 검증이다(DEP-L01 7.7 · REQ-DEP-109) */
+  /* v0.47 · 요청 분배 기준. 생성 02 자원과 같은 칸 · 같은 검증이다. 바꿔도 재기동 경고를 띄우지 않는다(DEP-L01 7.7 · REQ-DEP-109 · 배포 정책 2.6 · 4.8) */
   if(d.type!=='외부 배포')
-    r+='<div class="f"><label>요청 분배 기준'+tip('요청을 어느 레플리카로 보낼지 정하는 기준입니다. 기본은 첫 요청 분산만 씁니다. 권장은 접두 캐시 · 첫 요청 분산 · 부하 기반을 함께 씁니다.')+'</label>'
+    r+='<div class="f"><label>요청 분배 기준'+tip(RT_TIP)+'</label>'
       + rtHtml('C', !!CFG.rtShow)+'</div>';
   h+=cfgSec('자원',r);
 
@@ -6280,13 +6416,21 @@ function submitCfg(){
   CFG.rtShow = CFG.rt==='custom' && Object.keys(rtErrs(CFG,CFG.rtTopo)).length>0;
   if(CFG.repErr || CFG.err || CFG.utilErr || CFG.anonErr || CFG.limErr || CFG.toErr || CFG.rtShow){
     drawCfg();
-    /* 화면 순서상 첫 오류 필드 — 레플리카 수 → 최대 컨텍스트 길이 → 가속기 메모리 사용률 → 키 없는 요청 분당 한도 */
-    const el=document.getElementById(CFG.repErr? 'cfgRep' : CFG.err? 'cfgMaxLen' : CFG.utilErr? 'cfgGpuUtil' : CFG.anonErr? 'cfgAnon' : CFG.limErr? 'cfgLimReq' : 'cfgTo'); if(el) el.focus();
+    /* 화면 순서상 첫 오류 필드 — 레플리카 수 → 최대 컨텍스트 길이 → 가속기 메모리 사용률 → 요청 분배(자원 섹션) → 키 없는 요청 분당 한도 → 허용 요청 수 → 응답 대기 시간 */
+    const fid=CFG.repErr? 'cfgRep' : CFG.err? 'cfgMaxLen' : CFG.utilErr? 'cfgGpuUtil' : '';
+    const el= fid? document.getElementById(fid)
+            : CFG.rtShow? (document.querySelector('.rttbl input.inp.err') || document.querySelector('.rttbl input[type=checkbox]:not([disabled])'))
+            : document.getElementById(CFG.anonErr? 'cfgAnon' : CFG.limErr? 'cfgLimReq' : 'cfgTo');
+    if(el) el.focus();
     return;
   }
   /* v0.46 · 재기동 필요 구간의 값을 바꿨는데 운영룸 잔여가 모자라면, 배포를 내린 뒤 반영할지 확인받는다(배포 정책 2.6 · DEP-L01 5.3 · CON-1263).
      새 레플리카를 먼저 띄울 자원이 없어서다. 진행하면 모두 내린 뒤 다시 올리고, 상태는 생성 중으로 보인다 */
   /* 거절은 저장 전에 화면이 판정할 수 없어 버튼을 막지 않고, 모달 상단에 안내한다. 입력값은 그대로 둔다(공통정책 7.4) */
+  /* v0.49 · 운영룸 한도 초과는 일시중지해도 다시 시작할 때 같은 한도에 걸려 자원 부족 안내와 나눈다(DEP-L01 5.3 · CNTO-39) */
+  if(CFG_QUOTA_REJ && chg.rest){
+    CFG.reject='배분 가능한 가속기를 넘어 저장할 수 없습니다. 레플리카 수를 줄여 주세요.'; drawCfg(); return;
+  }
   if(CFG_SHORT_REJ && chg.rest){
     CFG.reject='자원이 부족해 지금 반영할 수 없습니다. 배포를 일시중지한 뒤 다시 저장해 주세요.'; drawCfg(); return;
   }
@@ -6305,8 +6449,13 @@ function submitCfg(){
   if(chg.lim){ d.lim = CFG.lim? {on:true, n:parseInt(CFG.limReq,10), unit:CFG.limUnit} : null; }
   if(chg.to){ d.timeout = String(CFG.timeout).trim(); }
   if(chg.rtc){ d.rt=CFG.rt; d.rw=rtClone(CFG.rw); }
-  /* v0.47 · 검토용: 게이트웨이 값만 바꾼 저장이 반영되면 반영 실패 사유를 지운다(DEP-L01 5.3) */
-  if((chg.to||chg.lim) && !chg.rest) d.gwFail=false;
+  /* v0.49 · 검토용: 다시 저장해 반영되면 반영 실패 사유를 지운다. 요청 분배만 바꾸면 잠시 반영 중 사유를 보인다(DEP-L01 5.3) */
+  d.gwr=d.gwr||[];
+  if((chg.to||chg.lim) && !chg.rest) d.gwr=d.gwr.filter(function(k){ return k!=='gwfail'; });
+  if(chg.rtc && !chg.rest){
+    d.gwr=d.gwr.filter(function(k){ return k!=='rtfail'; }).concat(['rtapply']);
+    setTimeout(function(){ d.gwr=(d.gwr||[]).filter(function(k){ return k!=='rtapply'; }); if(view==='detail') drawDetail(); else render(); }, 4000);
+  }
 
   if(chg.rest){
     d.tgt=parseInt(CFG.rep)||d.tgt;
