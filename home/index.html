@@ -1,7 +1,13 @@
 <!doctype html>
 <!--
-  콘체르토 매니저 — 홈 목업 v0.20 (2026-11-12)
+  콘체르토 매니저 — 홈 목업 v0.21 (2026-11-30)
   색·컴포넌트 규격의 정본은 컴포넌트 라이브러리다. 이 파일에서 새 값을 만들지 않는다.
+
+  ── v0.21 (2026-11-30) ──
+  · HOME-L01 v0.21 과 같은 버전이다.
+  · 확인 필요 항목 행을 카드 높이에 맞춰 균등하게 벌리던 것을 없앴다. 행은 내용 높이로 두고 위에서부터 채운다(REQ-HOME-016).
+    지금 화면 동작과 같다. 카드 높이는 우측 두 카드와 그대로 맞춘다.
+  · 워크스페이스 자원 카드의 메모리 단위를 GB에서 Gi로 바꿨다. 값은 Gi 기준이라 단위만 틀렸다. 워크스페이스 상세와 같은 값으로 보인다(HOME-L01 7.2 · 공통정책 1.4 · CNTO-17).
 
   ── v0.20 (2026-11-12) ──
   · HOME-L01 v0.20 과 같은 버전이다(CON-1228 · 알림 정책 5.4).
@@ -325,9 +331,9 @@
   .hgrid .hsec.last{margin-bottom:0}
   /* 왼쪽은 한 덩어리라 남은 높이를 다 쓴다. 오른쪽은 둘로 나뉜다 */
   .hgrid>div:first-child .hsec{flex:1}
-  /* 카드 높이에 맞춰 행을 균등하게 벌린다. 다섯이 우측 두 카드와 같은 높이에 들어간다 */
+  /* v0.21 · 행은 내용 높이로 두고 위에서부터 채운다(REQ-HOME-016). 카드 높이는 우측 두 카드와 맞추고 남는 칸은 아래에 둔다.
+     최근 알림 열(우측)은 프론트 화면을 확인한 뒤 맞추므로 이번에 바꾸지 않는다 */
   .hgrid>div:first-child .todos{flex:1;display:flex;flex-direction:column;overflow:hidden}
-  .hgrid>div:first-child .todo{flex:1;min-height:0}
   /* 비어 있어도 자리를 지킨다. 왼쪽이 줄면 오른쪽 두 카드와 높이가 어긋난다 */
   .hgrid>div:first-child .todos.empty{display:block;overflow:visible}
   .hgrid>div:last-child .hsec:first-child{flex:1}
@@ -1272,7 +1278,7 @@ function drawHome(){
        : '<div class="rescards">'
          + resCard('가속기', d.acc, '장', '운영룸 '+d.prod+'장 · 개발룸 '+d.dev+'장')
          + resCard('CPU', d.cpu, 'Cores', pc(d.cpu)>=70? '잔여가 적습니다' : '잔여 있음')
-         + resCard('메모리', d.mem, 'GB', pc(d.mem)>=70? '잔여가 적습니다' : '잔여 있음')
+         + resCard('메모리', d.mem, 'Gi', pc(d.mem)>=70? '잔여가 적습니다' : '잔여 있음')
          + resCard('스토리지', d.sto, 'TB', '공유 볼륨 포함')
          + '</div>')
     + '</div>';
