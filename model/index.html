@@ -1,6 +1,18 @@
 <!--
-  콘체르토 매니저 — 모델 화면 목업 v0.44 (2026-11-16)
+  콘체르토 매니저 — 모델 화면 목업 v0.45 (2026-11-30)
   색·컴포넌트 규격의 정본은 컴포넌트 라이브러리다. 이 파일에서 새 값을 만들지 않는다.
+
+  ── v0.45 (2026-11-30) ──
+  · MODEL-L01 v0.45 · 모델 정책 v0.37 과 같은 버전이다.
+  · 사이드 패널 헤더 버튼을 상세 이동 → 더보기 → 닫기 순으로 바꿨다. 배포 · 워크스페이스 목업과 같다(공통정책 3.6).
+  · Hugging Face 요청 거절의 개발룸 없음 · 크기 확인 불가 문구를 출처와 무관한 문장으로 바꿨다. 서버가 같은 오류 코드에
+    같은 문장을 낸다(MODEL-L01 5.2).
+  · 이미지 빌드 요청 거절에서 가중치 파일 없음을 빼고 크기 확인 불가를 넣었다(데모 바 `빌드 요청: 크기 확인 불가` ·
+    MODEL-L01 5.2 · 모델 정책 4.2). 서버에 가중치 파일 없음 판정이 없다.
+  · 작업 산출물 등록에서 어댑터만 있으면 바로 거절하고 모달 상단에 사유를 보인다(데모 바 `등록 진입: 작업 산출물(어댑터만)`).
+    이 경로에는 저장소를 지정하는 단계가 없어 이력 사유와 뒷문장이 다르다(MODEL-L01 5.2).
+  · 등록 실패 그 밖의 실패 샘플을 더했다(qwen3.5-122b-a10b-fp8 작업 이력 · MODEL-L01 5.2).
+  · 데모 바 `등록 진입` 이 같은 이름의 다른 함수에 가려 동작하지 않던 것을 고쳤다(demoRegEntry). 실제 화면에는 없는 검토용 처리다.
 
   ── v0.44 (2026-11-16) ──
   · 노드 캐싱 거절을 노드가 모두 중지 · 점검인 노드 그룹으로 고쳤다. 일부 노드만 중지 · 점검이면 그 노드만 비활성 + 사유 툴팁이다
@@ -1135,6 +1147,12 @@ td.regcell .prog{min-width:220px}
   <div class="pnhead">
     <div class="r1">
       <h2 id="pnName">—<span class="ver" id="pnVer"></span></h2>
+      <!-- v0.45 · 상세 이동 → 더보기 → 닫기 순이다. 없는 버튼은 빼고 순서는 둔다(공통정책 3.6) -->
+      <button class="pnexp" onclick="expandDetail()" title="상세 페이지로 이동">
+        <!-- 배포·워크스페이스 목업과 같은 아이콘이다. 종전 확대 아이콘은 패널이 커진다는 뜻으로
+             읽히나 실제로는 상세 페이지로 나간다 -->
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M21 3l-8 8M10 5H5a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2v-5"/></svg>
+      </button>
       <div class="more" id="pnMore">
         <button class="morebtn" onclick="tgMore(event,'pnMore')">⋯</button>
         <div class="rowmenu">
@@ -1144,11 +1162,6 @@ td.regcell .prog{min-width:220px}
           <hr><button class="d" id="pnDelBtn" onclick="panelDel()">삭제</button>
         </div>
       </div>
-      <button class="pnexp" onclick="expandDetail()" title="상세 페이지로 이동">
-        <!-- 배포·워크스페이스 목업과 같은 아이콘이다. 종전 확대 아이콘은 패널이 커진다는 뜻으로
-             읽히나 실제로는 상세 페이지로 나간다 -->
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M21 3l-8 8M10 5H5a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2v-5"/></svg>
-      </button>
       <button class="pnclose" onclick="closePanel()">✕</button>
     </div>
     <div class="pntags" id="pnTags"></div>
@@ -1465,10 +1478,11 @@ td.regcell .prog{min-width:220px}
   <span class="dgrp"><span class="demo-label">빌드 요청:</span>
     <button class="bj on" onclick="setBuildRej('',this)">접수</button>
     <button class="bj" onclick="setBuildRej('big',this)">크기 초과</button>
-    <button class="bj" onclick="setBuildRej('nofile',this)">가중치 없음</button></span>
+    <button class="bj" onclick="setBuildRej('unk',this)">크기 확인 불가</button></span>
   <span class="dgrp"><span class="demo-label">등록 진입:</span>
-    <button class="rg on" onclick="demoReg('direct',this)">직접 등록</button>
-    <button class="rg" onclick="demoReg('job',this)">작업 산출물</button></span>
+    <button class="rg on" onclick="demoRegEntry('direct',this)">직접 등록</button>
+    <button class="rg" onclick="demoRegEntry('job',this)">작업 산출물</button>
+    <button class="rg" onclick="demoRegEntry('jobadp',this)">작업 산출물(어댑터만)</button></span>
   <span class="dgrp"><span class="demo-label">테마:</span>
     <button onclick="document.body.classList.remove('dark')">라이트</button>
     <button onclick="document.body.classList.add('dark')">다크</button></span>
@@ -1630,6 +1644,8 @@ const JOBS={
    J('빌드','1.0.0','2026-04-15 11:02:40','2026-04-15 11:09:03','실패','이미지를 빌드하지 못했습니다. 다시 시도해 주세요. 계속되면 관리자에게 문의해 주세요.'),
    J('빌드','1.0.0','2026-04-15 11:10:05','2026-04-15 11:16:40','완료')],
  'B:qwen3.5-122b-a10b-fp8':[
+   /* v0.45 · 위 등록 실패 사유에 들지 않는 실패의 사유 문장(MODEL-L01 5.2). 원인 코드 · 원문 오류는 보이지 않는다. 검토용 데이터다 */
+   J('등록','1.0.0','2026-06-28 08:12:30','2026-06-28 08:13:05','실패','모델을 등록하지 못했습니다. 다시 시도해 주세요. 계속되면 관리자에게 문의해 주세요.','Qwen/Qwen3.5-122B-A10B-FP8'),
    J('등록','1.0.0','2026-06-28 08:40:02','2026-06-28 08:51:47','실패','모델 파일을 내려받지 못해 등록하지 못했습니다. 다시 시도해 주세요. 계속되면 관리자에게 문의해 주세요.','Qwen/Qwen3.5-122B-A10B-FP8'),
    J('등록','1.0.0','2026-06-28 09:02:11','2026-06-28 09:20:36','완료','','Qwen/Qwen3.5-122B-A10B-FP8')],
  'B:solar-open-100b':[
@@ -3336,17 +3352,26 @@ let regFrom = null;
 
 /* 데모 — 개발룸 작업 상세에서 넘어온 상태를 확인한다.
    실제로는 그 화면에서 진입하며 여기서 고르는 값이 아니다 */
-function demoReg(v,btn){
+function demoRegEntry(v,btn){
   document.querySelectorAll('#demoBar .rg').forEach(function(b){ b.classList.remove('on'); });
   if(btn) btn.classList.add('on');
   closeReg();
   if(v==='job') openRegFromJob('s3://concerto-models/outputs/job-20260820-01/');
+  else if(v==='jobadp'){
+    /* v0.45 · 산출 폴더에 병합된 모델 없이 어댑터만 있으면 작업을 만들지 않고 바로 거절한다(MODEL-L01 5.2).
+       등록을 바로 눌러 모달 상단 사유까지 보인다. 실제 화면에는 없는 검토용 처리다 */
+    openRegFromJob('s3://concerto-models/outputs/job-20260822-03/', true);
+    const ws=document.getElementById('rWs'); if(ws && !ws.value && ws.options.length>1) ws.selectedIndex=1;
+    document.getElementById('rName').value='llama-3.2-1b-lora';
+    document.getElementById('rVer').value='1.0.0';
+    regValid(); submitReg();
+  }
   else openReg();
 }
 
 /* 학습 이력은 그 작업의 값으로 채운다(기획서 REQ-MODEL-070). 값은 데모 샘플이다 */
-function openRegFromJob(path){
-  regFrom = { path: path,
+function openRegFromJob(path, adp){
+  regFrom = { path: path, adp: !!adp,
     lin:{src:'job',o:'meta-llama/Llama-3.2-1B',dn:'',dv:'',job:'job-20260820-01',ev:path+'eval/result.json'} };
   openReg();
 }
@@ -3513,9 +3538,9 @@ function demoReg(src, submit){
   if(submit) submitReg();
 }
 function hfRejMsg(ws){
-  if(HF_REJ==='nodev') return ws+'에 개발룸이 없어 Hugging Face에서 가져올 수 없습니다. 개발룸이 준비된 뒤 다시 시도해 주세요.';
+  if(HF_REJ==='nodev') return ws+'에 개발룸이 없어 모델을 등록할 수 없습니다. 개발룸이 준비된 뒤 다시 시도해 주세요.';
   if(HF_REJ==='big') return '모델 크기가 '+MODEL_MAX_GB+'GB를 넘어 가져올 수 없습니다.';
-  if(HF_REJ==='unk') return '모델 크기를 확인할 수 없어 가져올 수 없습니다. 모델 ID를 확인해 주세요.';
+  if(HF_REJ==='unk') return '모델 크기를 확인할 수 없어 등록할 수 없습니다. 잠시 후 다시 시도해 주세요.';
   /* v0.44 · 같은 워크스페이스(전역이면 공용 워크스페이스)에 진행 중인 Hugging Face 가져오기가 있으면 거절(MODEL-L01 5.2 · 모델 정책 2.3) */
   if(HF_REJ==='busy') return '이 워크스페이스에서 가져오고 있는 모델이 있어 지금은 가져올 수 없습니다. 끝난 뒤 다시 시도해 주세요.';
   return '';
@@ -3563,6 +3588,8 @@ function submitReg(){
   /* 전역 모델은 공용 워크스페이스의 개발룸에서 가져온다(모델 정책 2.3) */
   const hfMsg = document.getElementById('rSrc').value==='HuggingFace' ? hfRejMsg(regScope==='global'? '공용 워크스페이스' : ws) : '';
   if(hfMsg){ showReqErr('rReqErr', hfMsg); return; }
+  /* v0.45 · 작업 산출물 등록에서 어댑터만 있으면 바로 거절. 저장소를 지정하는 단계가 없어 이력 사유와 뒷문장이 다르다(MODEL-L01 5.2) */
+  if(regFrom && regFrom.adp){ showReqErr('rReqErr', '어댑터 가중치만 있어 등록할 수 없습니다. 기본 모델과 병합한 모델이 든 산출물만 등록할 수 있습니다.'); return; }
   if(isS3 && s3RejMsg()){ showReqErr('rReqErr', s3RejMsg()); return; }
   closeReg(); resetSearch();
   /* v0.43 · S3 소스 직접 등록은 파일을 옮기지 않고 위치만 등록한다. 바로 미빌드라 완료형으로 알린다(모델 정책 2.3 · 공통정책 7.7).
@@ -3771,7 +3798,7 @@ function build(name, quiet, ver){
   if(BUILD_REJ){
     openConfirm('이미지 빌드', BUILD_REJ==='big'
       ? '모델 크기가 '+MODEL_MAX_GB+'GB를 넘어 빌드할 수 없습니다.'
-      : '소스 경로에서 가중치 파일을 찾을 수 없어 빌드할 수 없습니다. 소스 경로를 확인해 주세요.', null);
+      : '모델 크기를 확인할 수 없어 빌드할 수 없습니다. 잠시 후 다시 시도해 주세요.', null);
     return;
   }
   m.ready='빌드 중';
