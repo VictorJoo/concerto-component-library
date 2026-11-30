@@ -1,7 +1,22 @@
 <!doctype html>
 <!--
-  콘체르토 매니저 — 알림 목업 v0.19 (2026-11-16)
+  콘체르토 매니저 — 알림 목업 v0.20 (2026-11-30)
   색·컴포넌트 규격의 정본은 컴포넌트 라이브러리다. 이 파일에서 새 값을 만들지 않는다.
+
+  ── v0.20 (2026-11-30) ──
+  · SYS-NOTI-L01 v0.20 · 알림 정책 v0.24 와 같은 버전이다.
+  · 배포 생성 · 시작 · 설정 변경 실패 샘플 본문에서 원인 문장을 뺐다. 서버가 실패 원인을 본문에 싣지 않는다(알림 정책 3.1).
+    배포 다시 시도 실패도 시작과 같은 사건(3.1 「배포 시작 · 재시작 · 다시 시도 완료 · 실패」)이라 같이 뺐다.
+  · 노드 복구 샘플 제목을 `노드 이상이 해소되었습니다` 로, 본문을 해소 형식({대상} · {처음 알림 시각}부터 {지속 시간} 동안 이어졌습니다)으로 바꿨다(알림 정책 3.6).
+  · 요청 분배 설정 반영 실패 샘플을 더했다. 게이트웨이 설정 반영 실패와 같은 사건이라 주의 · 워크스페이스 관리자다(알림 정책 3.2).
+  · 게이트웨이 연결 지연(주의) · 설정 오류(오류) 샘플과 연결 지연 해소 샘플을 더했다. 담당자 · 워크스페이스 관리자가 받는다(알림 정책 3.2 · 3.6).
+  · 워크스페이스 삭제 완료 알림은 최고 관리자 · 그 워크스페이스 관리자 · 삭제 때 회수된 CDE 소유자가 받는다(알림 정책 3.1 · 5.7 · CNTO-41).
+    삭제 완료 샘플을 최고 관리자 전용에서 풀어 워크스페이스 관리자와 편집자에게도 보인다. 편집자는 회수된 CDE의 소유자로 본다. 실제 화면에는 없는 검토용 처리다.
+    삭제 실패는 최고 관리자만 받아 그대로 둔다.
+  · 워크스페이스를 삭제할 때는 룸 삭제 완료 알림을 따로 보내지 않는다(알림 정책 5.7). 워크스페이스 삭제 실패 샘플(test-npu)과 같은 워크스페이스의
+    운영룸 삭제 완료 샘플이 워크스페이스 삭제 도중의 룸 알림으로 읽혀, 운영룸 삭제 완료 샘플을 llm-eval 로 옮겼다.
+  · 알림 내보내기는 한 번에 10,000건까지다. 넘으면 다운로드 확인 알럿 본문에 주의 안내 박스(.alertbox warn)로 `내보낼 알림이 10,000건을 넘습니다. 조건을 좁혀 다시 시도해 주세요.` 를 두고
+    다운로드 버튼을 비활성으로 둔다(알림 정책 5.2 · SYS-NOTI-L01 5.2 · CNTO-10). 데모 바 `다운로드: 10,000건 초과` 로 본다. 실제 화면에는 없는 검토용 처리다.
 
   ── v0.19 (2026-11-16) ──
   · SYS-NOTI-L01 v0.19 · 알림 정책 v0.23 과 같은 버전이다.
@@ -1967,6 +1982,9 @@ body.panel-on .cardgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
   <button class="rl on" onclick="setRole('super',this)">최고 관리자</button>
   <button class="rl" onclick="setRole('admin',this)">WS 관리자</button>
   <button class="rl" onclick="setRole('editor',this)">편집자</button></span>
+  <span class="dgrp"><span class="demo-label">다운로드:</span>
+  <button class="dlov on" onclick="DL_OVER=false;document.querySelectorAll('#demoBar .dlov').forEach(function(b){b.classList.remove('on')});this.classList.add('on')">기본</button>
+  <button class="dlov" onclick="DL_OVER=true;document.querySelectorAll('#demoBar .dlov').forEach(function(b){b.classList.remove('on')});this.classList.add('on')">10,000건 초과</button></span>
   <span class="dgrp"><span class="demo-label">팝오버:</span>
     <button onclick="demoNoti(event)">열기</button></span>
   <span class="dgrp"><span class="demo-label">테마:</span>
@@ -2021,25 +2039,25 @@ const NOTI=[
   b:'vision-lab · 이 워크스페이스의 화면과 자원을 더 쓸 수 없습니다.',
   at:'2026-08-26 09:12:04', to:null, ws:'vision-lab', read:true, mine:true},
  {sev:'오류', cat:'배포', t:'배포 생성에 실패했습니다',
-  b:'llama-3-2-1b-prod · 워크스페이스 자원 한도를 넘어 기동하지 못했으며, 배포 상세에서 설정을 확인한 뒤 다시 시도할 수 있습니다.',
+  b:'llama-3-2-1b-prod · 배포 상세에서 설정을 확인한 뒤 다시 시도할 수 있습니다.',
   at:'2026-08-27 09:48:12', to:'배포', ws:'ai-service-team', read:false, mine:true},
  {sev:'정보', cat:'배포', t:'배포 다시 시도가 완료되었습니다',
   b:'qwen3-8b-test · 엔드포인트를 호출할 수 있습니다.',
   at:'2026-08-27 09:30:05', to:'배포', ws:'ai-service-team', read:false, mine:true},
  {sev:'오류', cat:'배포', t:'배포 다시 시도에 실패했습니다',
-  b:'qwen3-8b-test · 기동 직후 종료가 반복되며, 배포 상세에서 설정을 확인한 뒤 다시 시도할 수 있습니다.',
+  b:'qwen3-8b-test · 배포 상세에서 설정을 확인한 뒤 다시 시도할 수 있습니다.',
   at:'2026-08-27 09:02:41', to:'배포', ws:'ai-service-team', read:true, mine:true},
  {sev:'정보', cat:'배포', t:'배포 시작이 완료되었습니다',
   b:'gemma-4-12b-prod · 엔드포인트를 호출할 수 있습니다.',
   at:'2026-08-26 16:02:18', to:'배포', ws:'ai-service-team', read:true},
  {sev:'오류', cat:'배포', t:'배포 시작에 실패했습니다',
-  b:'llama-3-8b-dev · 이미지를 받아오지 못했으며, 배포 상세에서 설정을 확인한 뒤 다시 시도할 수 있습니다.',
+  b:'llama-3-8b-dev · 배포 상세에서 설정을 확인한 뒤 다시 시도할 수 있습니다.',
   at:'2026-08-24 08:51:40', to:'배포', ws:'ml-research', read:true},
  {sev:'정보', cat:'배포', t:'배포 설정 변경이 반영되었습니다',
   b:'gpt-oss-120b-symphony · 바꾼 설정으로 다시 기동되었습니다.',
   at:'2026-08-26 15:10:22', to:'배포', ws:'ai-service-team', read:true},
  {sev:'오류', cat:'배포', t:'배포 설정 변경에 실패했습니다',
-  b:'gemma-4-12b-prod · 이미지를 받아오지 못했으며, 배포 상세에서 설정을 다시 바꿀 수 있습니다.',
+  b:'gemma-4-12b-prod · 배포 상세에서 설정을 다시 바꿀 수 있습니다.',
   at:'2026-08-26 11:42:09', to:'배포', ws:'ai-service-team', read:true},
  {sev:'정보', cat:'배포', t:'배포 생성이 완료되었습니다',
   b:'gpt-oss-120b-symphony · 엔드포인트를 호출할 수 있습니다.',
@@ -2058,6 +2076,16 @@ const NOTI=[
   at:'2026-08-24 20:11:37', to:'배포', ws:'ai-service-team', read:true},
 
  /* 3.2 상태 이상 · 3.6 해소 · 배포 */
+ /* v0.20 · 게이트웨이 연결 지연 · 설정 오류. 배포 상태는 바꾸지 않는다. 연결이 끝나면 해소를 보낸다(알림 정책 3.2 · 3.6) */
+ {sev:'주의', cat:'배포', t:'게이트웨이 연결이 지연되고 있습니다',
+  b:'qwen3-8b-test · 게이트웨이 연결이 5분 넘게 끝나지 않았으며, 배포 상세에서 상태를 확인할 수 있습니다.',
+  at:'2026-08-27 08:12:05', to:'배포', ws:'ai-service-team', read:false, mine:true},
+ {sev:'정보', cat:'배포', t:'배포 게이트웨이 연결 지연이 해소되었습니다',
+  b:'qwen3-8b-test · 2026-08-27 08:12부터 9분 동안 이어졌습니다.',
+  at:'2026-08-27 08:21:40', to:'배포', ws:'ai-service-team', read:false, mine:true},
+ {sev:'오류', cat:'배포', t:'게이트웨이 설정을 찾지 못했습니다',
+  b:'llama-3-8b-dev · 게이트웨이 설정을 찾지 못해 호출할 수 없으며, 배포 상세에서 상태를 확인할 수 있습니다.',
+  at:'2026-08-24 09:05:12', to:'배포', ws:'ml-research', read:true},
  {sev:'오류', cat:'배포', t:'배포가 오류 상태로 전환되었습니다',
   b:'furiosa-qwen3-32b-npu · 엔드포인트가 응답하지 않으며, 배포 상세 모니터링 탭에서 주요 이벤트를 확인할 수 있습니다.',
   at:'2026-08-23 22:41:17', to:'배포', ws:'test-npu', read:true},
@@ -2113,7 +2141,7 @@ const NOTI=[
  /* 워크스페이스 · 운영룸 · 개발룸 */
  {sev:'정보', cat:'워크스페이스', t:'워크스페이스 삭제가 완료되었습니다',
   b:'ml-sandbox · 워크스페이스와 그 워크스페이스의 알림을 지웠습니다.',
-  at:'2026-08-26 18:12:30', to:'워크스페이스', ws:'-', read:true, admin:true},
+  at:'2026-08-26 18:12:30', to:'워크스페이스', ws:'-', read:true, mine:true},
  {sev:'오류', cat:'워크스페이스', t:'워크스페이스 삭제에 실패했습니다',
   b:'test-npu · 자원 정리가 끝나지 않았으며, 워크스페이스 목록에서 다시 시도할 수 있습니다.',
   at:'2026-08-25 18:40:02', to:'워크스페이스', ws:'test-npu', read:true, admin:true},
@@ -2136,8 +2164,8 @@ const NOTI=[
   b:'llm-eval · 워크스페이스 상세 환경 섹션에서 사유를 확인할 수 있습니다.',
   at:'2026-08-26 09:15:42', to:'워크스페이스', ws:'llm-eval', read:true},
  {sev:'정보', cat:'워크스페이스', t:'운영룸 삭제가 완료되었습니다',
-  b:'test-npu · 운영룸 자원이 정리되었습니다.',
-  at:'2026-08-25 18:30:15', to:'워크스페이스', ws:'test-npu', read:true},
+  b:'llm-eval · 운영룸 자원이 정리되었습니다.',
+  at:'2026-08-25 18:30:15', to:'워크스페이스', ws:'llm-eval', read:true},
  {sev:'오류', cat:'워크스페이스', t:'운영룸 삭제에 실패했습니다',
   b:'ml-research · 워크스페이스 상세 환경 섹션에서 사유를 확인하고 다시 실행할 수 있습니다.',
   at:'2026-08-19 15:22:08', to:'워크스페이스', ws:'ml-research', read:true},
@@ -2278,12 +2306,18 @@ const NOTI=[
  {sev:'주의', cat:'배포', t:'게이트웨이 설정을 반영하지 못했습니다',
   b:'llama-3-2-1b-prod · 게이트웨이 설정(응답 대기 시간 등)이 반영되지 않아 화면의 값과 실제 동작이 다를 수 있으며, 배포 상세 설정 변경에서 다시 저장할 수 있습니다.',
   at:'2026-08-27 09:31:47', to:'배포', ws:'ai-service-team', read:false},
+ /* v0.20 · 요청 분배 설정이 라우터에 반영되지 않은 경우. 게이트웨이 설정 반영 실패와 같은 사건으로 본다 —
+    심각도 주의 · 받는 사람 워크스페이스 관리자가 같다(알림 정책 3.2 · 배포 정책 2.6 · 4.8) */
+ {sev:'주의', cat:'배포', t:'요청 분배 설정을 반영하지 못했습니다',
+  b:'qwen3-32b-pd · 요청 분배 설정이 반영되지 않아 화면의 값과 실제 동작이 다를 수 있으며, 배포 상세 설정 변경에서 다시 저장할 수 있습니다.',
+  at:'2026-08-27 09:24:18', to:'배포', ws:'ai-service-team', read:false},
  /* 플랫폼(최고 관리자). 라이선스 세 건은 사건마다 보이려고 둔 샘플이라 서로 다른 시점이다 */
  {sev:'오류', cat:'플랫폼', t:'노드에 연결할 수 없습니다',
   b:'gpu-svr-03 · 모니터링에서 마지막으로 확인된 가속기 구성을 볼 수 있습니다.',
   at:'2026-08-27 07:12:44', to:'모니터링', ws:'-', read:false, admin:true},
- {sev:'정보', cat:'플랫폼', t:'노드가 복구되었습니다',
-  b:'gpu-svr-01 · 노드 상태가 정상으로 돌아왔습니다.',
+ /* v0.20 · 노드 복구는 노드 이상의 해소다. 제목 · 본문을 해소 형식으로 쓴다(알림 정책 3.6) */
+ {sev:'정보', cat:'플랫폼', t:'노드 이상이 해소되었습니다',
+  b:'gpu-svr-01 · 2026-08-27 07:20부터 21분 동안 이어졌습니다.',
   at:'2026-08-27 07:41:05', to:'모니터링', ws:'-', read:false, admin:true},
  {sev:'오류', cat:'플랫폼', t:'구성 요소 연결이 끊겼습니다',
   b:'Harbor · 이미지 저장소에 접근할 수 없으며, 연동 및 알림의 모델 저장소 탭에서 연결을 확인할 수 있습니다.',
@@ -2376,7 +2410,8 @@ function base(){
   /* 받는 범위는 역할에 따라 다르다(알림 정책 5.7 · REQ-NOTI-060·061).
      플랫폼 전체에 걸리는 사건은 최고 관리자만 받는다. 워크스페이스 관리자는 소속 워크스페이스 것을 모두 본다.
      일반 사용자는 본인 리소스에서 난 알림만 본다. 소유자가 없는 알림(결재·사용량·모델·개발룸 생성 등)은
-     관리자만 받는다. 활성 관리자가 없는 워크스페이스와 룸 삭제 알림의 예외는 데모로 보이지 않는다 */
+     관리자만 받는다. 활성 관리자가 없는 워크스페이스와 룸 삭제 알림의 예외는 데모로 보이지 않는다.
+     v0.20 · 워크스페이스 삭제 완료 알림은 최고 관리자 · 워크스페이스 관리자 · 회수된 CDE 소유자가 받는다(알림 정책 3.1 · 5.7). 샘플은 mine 으로 두어 세 역할에 모두 보인다 */
   return NOTI.filter(function(x){
     /* v0.19 · 워크스페이스 관리자용 가속기 구성 변경 건(wsadm)은 최고 관리자에게 같은 사건의 최고 관리자용 건이 대신 보인다 */
     if(role==='super') return !x.wsadm;
@@ -2619,14 +2654,23 @@ function go(i){
 /* 다운로드 — 조건이 걸려 있으면 그 결과만, 아니면 전체.
    `모두 읽음` 이 필터와 무관하게 전체를 대상으로 하는 것과 다르다 —
    읽음은 상태를 바꾸는 것이고 다운로드는 지금 보는 것을 뽑는 것이다 */
+/* v0.20 · 한 번에 10,000건까지 내보낸다. 넘으면 확인 알럿에서 건수를 보고 막는다 — 화면이 미리 판정할 수 있어 버튼을 비활성으로 둔다(알림 정책 5.2 · SYS-NOTI-L01 5.2 · 공통정책 7.10) */
+const DL_MAX=10000;
+/* 검토용: 조건에 맞는 알림이 10,000건을 넘는 경우. 실제 화면에는 없다 */
+let DL_OVER=false;
 function dlNoti(){
   const rows=list();
   const filtered = q || sevSel.length || catSel.length || readTab==='unread';
+  const cnt = DL_OVER? 12480 : rows.length;
   openConfirm('알림 내역 다운로드',
-    (filtered? '지금 보이는 <b>'+rows.length+'건</b>' : '전체 <b>'+rows.length+'건</b>')
+    (filtered? '지금 보이는 <b>'+cnt.toLocaleString()+'건</b>' : '전체 <b>'+cnt.toLocaleString()+'건</b>')
     + '을 CSV로 내려받습니다.<br>'
-    + '<b>알림내역_'+NOW.toISOString().slice(0,10).replace(/-/g,'')+'.csv</b>',
+    + (cnt>DL_MAX
+       /* 라이브러리 .alertbox warn 을 쓴다. 조건을 좁히면 풀리는 막힘이라 오류(crit)가 아니라 주의다 */
+       ? '<div class="alertbox warn" style="margin:10px 0 0"><svg class="aic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.3 3.9 2.4 18a1.8 1.8 0 0 0 1.6 2.7h16a1.8 1.8 0 0 0 1.6-2.7L13.7 3.9a1.8 1.8 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><div class="atx">내보낼 알림이 10,000건을 넘습니다. 조건을 좁혀 다시 시도해 주세요.</div></div>'
+       : '<b>알림내역_'+NOW.toISOString().slice(0,10).replace(/-/g,'')+'.csv</b>'),
     function(){ toast('ok','알림 내역을 다운로드했습니다.'); }, '다운로드');
+  $('cfOk').disabled = cnt>DL_MAX;
 }
 
 /* 읽음을 되돌린다. 배지가 다시 늘어난다 */
@@ -2662,6 +2706,7 @@ function openConfirm(title, body, onOk, okLabel){
   const ok=$('cfOk');
   ok.textContent = okLabel||'확인';
   ok.onclick = function(){ closeConfirm(); if(onOk) onOk(); };
+  ok.disabled = false;
   $('mdConfirm').classList.add('on');
 }
 function closeConfirm(){ $('mdConfirm').classList.remove('on'); }
