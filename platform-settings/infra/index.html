@@ -2482,7 +2482,7 @@ function dlAudit(){
   const shown=AUDIT.filter(function(r){
     if(aSel.length && aSel.indexOf(r.act)<0) return false;
     if(aCat.length && aCat.indexOf(r.cat)<0) return false;
-    return !q || [actKo(r.act),r.name,r.who,r.tgt,r.d,r.ip].some(function(x){
+    return !q || [r.name,r.who,r.tgt,r.d].some(function(x){
       return String(x).toLowerCase().indexOf(q)>=0; });
   }).length;
   askDownload('보안 및 감사', shown, AUDIT.length);
@@ -2834,7 +2834,7 @@ function drawAudit(){
   const list=(dstate==='empty'? [] : AUDIT).filter(function(r){
     if(aSel.length && aSel.indexOf(r.act)<0) return false;
     if(aCat.length && aCat.indexOf(r.cat)<0) return false;
-    return !q || [actKo(r.act),r.name,r.who,r.tgt,r.d,r.ip].some(function(x){
+    return !q || [r.name,r.who,r.tgt,r.d].some(function(x){
       return String(x).toLowerCase().indexOf(q)>=0; });
   });
   $('aPgtxt').textContent='총 '+list.length+'건';
