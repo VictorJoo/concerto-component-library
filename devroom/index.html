@@ -1,5 +1,16 @@
 <!--
-  콘체르토 매니저 — 개발룸·CDE 화면 목업 v0.38 (2026-11-16)
+  콘체르토 매니저 — 개발룸·CDE 화면 목업 v0.39 (2026-12-01)
+
+  ── v0.39 (2026-12-01) ──
+  · WKSP-CDE-D01 v0.39 와 같은 버전이다. CDE 정책은 바뀌지 않아 v0.38 그대로다.
+  · 데이터 가져오기 작업은 대상 CDE를 고르지 않아 CDE 칸을 - 로 둔다. 작업 이력 목록 · 작업 상세 · 작업 로그 상단이 같다
+    (개발룸 기획서 7.4 · 7.6 · REQ-CDE-060 · CNTO-52). 종전에는 CDE 값이 없으면 모두 `반납됨` 으로 보였다.
+    샘플 job-20260818-01(데이터 가져오기)의 CDE 값을 비웠다.
+  · 작업 로그 일시는 사용자 현지 시간이고, 시각이 적혀 있지 않은 줄은 - 로 둔다. 유형은 줄의 로그 수준 단어로 가른다
+    (ERROR · CRITICAL · FATAL 오류, WARN · WARNING 경고, 그 밖은 정보 · 개발룸 기획서 7.8 · CNTO-21).
+    실패 작업 샘플에 시각이 없는 줄 하나를 더했다. 검토용 값이다.
+  · 데이터 가져오기 모달 주석을 공유 볼륨으로 가져오는 것으로 고쳤다(REQ-CDE-060).
+  · 작업 로그 상단 유형이 원천값(data-import 등)으로 보이던 것을 목록과 같은 화면 문구로 고쳤다(공통정책 7.9).
 
   ── v0.38 (2026-11-16) ──
   · WKSP-CDE-D01 v0.38 · CDE 정책 v0.38 과 같은 버전이다.
@@ -2131,7 +2142,7 @@ body.panel-on .cardgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
   </div>
 </div>
 
-<!-- 데이터 가져오기 — 대상 CDE 하나에 넣는 짧은 입력이라 모달로 둔다(공통정책 4.5) -->
+<!-- 데이터 가져오기는 개발룸 공유 볼륨으로 가져오는 짧은 입력이라 모달로 둔다. 대상 CDE를 고르지 않는다(공통정책 4.5 · REQ-CDE-060) -->
 <div class="mdbg" id="mdDl">
   <div class="modal" style="width:460px">
     <div class="mdhead"><h3>데이터 가져오기</h3><p id="dlTarget"></p></div>
@@ -2464,7 +2475,7 @@ const JOBS = [
   {id:'job-20260818-02', at:'2026-08-18 15:44:02', u:'유지현(jh.yu)',   uid:'jh.yu',    cde:'jh-jupyter-01', t:'compile', acc:'Furiosa RNGD', gpu:1, disk:30,  dur:'21분', st:'완료',
    chk:null, mt:null,
    out:{path:'/workspace/outputs/job-20260818-02/', size:'4.1 GB', kind:'enf'}},
-  {id:'job-20260818-01', at:'2026-08-18 10:03:55', u:'성유진(yj.seong)', uid:'yj.seong', cde:'yj-jupyter-01', t:'data-import', acc:'', gpu:0, disk:10,  dur:'6분', st:'완료',
+  {id:'job-20260818-01', at:'2026-08-18 10:03:55', u:'성유진(yj.seong)', uid:'yj.seong', cde:'', t:'data-import', acc:'', gpu:0, disk:10,  dur:'6분', st:'완료',
    chk:null, mt:null,
    out:{path:'/workspace/shared/datasets/cs-faq-ko/', size:'820 MB', kind:'parquet'}},
   /* 유형 값이 없는 예전 작업: 유형이 정해지기 전에 제출됐다(CON-527 2026-09-15 "job_type 이 없는 옛 작업은 null").
@@ -2485,6 +2496,12 @@ const JB={'대기':'mu','실행 중':'ac load','완료':'ok','실패':'cr','중�
 /* 작업 유형 원천값 train · eval · compile · data-import 를 화면 문구로 받는다(CON-527 2026-09-15 · 공통정책 7.9).
    목록에서는 텍스트로 둔다. 상태 배지가 이미 있어 배지를 더 두지 않는다(공통정책 1.9 · 기획서 5.1) */
 const TKO={'train':'학습','eval':'평가','compile':'컴파일','data-import':'데이터 가져오기'};
+/* v0.39 · 작업의 CDE 칸. 데이터 가져오기는 대상 CDE를 고르지 않아 - 다. 그 밖에 CDE 값이 없으면 반납된 것이다
+   (개발룸 기획서 7.4 · 7.6 · REQ-CDE-060 · 공통정책 1.7) */
+function cdeTxt(j){
+  if(j.t==='data-import') return '<span class="dash">-</span>';
+  return j.cde? j.cde : '<span class="dash">반납됨</span>';
+}
 function tKo(v){ return v? (TKO[v]||v) : '-'; }
 /* 학습 방법 원천값 full · lora · qlora 를 화면 문구로 받는다(CON-527 2026-09-15 · CDE 정책 4.7 · 공통정책 7.9) */
 const TMKO={'full':'풀 파인튜닝','lora':'LoRA','qlora':'QLoRA'};
@@ -3205,7 +3222,7 @@ function drawJobs(){
               + '<td><span class="stbadge '+(JB[j.st]||'mu')+'">'+j.st+'</span></td>'
               + '<td>'+(j.t? tKo(j.t) : '<span class="dash">-</span>')+'</td><td>'+userRef(j.u)+'</td>'
               /* CDE 를 반납해도 작업은 남는다. 어디서 돌린 것인지 연결을 남긴다 */
-              + '<td>'+(j.cde? j.cde : '<span class="dash">반납됨</span>')+'</td>'
+              + '<td>'+cdeTxt(j)+'</td>'
               /* concerto run 에 넘긴 값이다. 자원이 얼마나 물려 있는지 알아야
                  실행 중인 작업이 개발룸 몫을 얼마나 잡고 있는지 판단이 선다 */
               + '<td class="num">'+jobRes(j)+'</td>'
@@ -3626,11 +3643,15 @@ function logBtn(j, cls, stop){
      플랫폼 기록이 섞일 수 있고 유형 구분이 오는지도 확인되지 않았다(정책 9. 14번).
    원문 텍스트로 두면 유형별로 걸러 볼 수 없다. 일시·유형·메시지로 나눠 테이블로 둔다.
    ⚠ 서버가 구조화된 항목으로 내려주는지 확인 대상(정책 확인 항목) */
+/* 일시는 로그 줄 앞의 시각을 사용자 현지 시간으로 바꾼 값이다. 유형은 줄의 로그 수준 단어로 가른다.
+   ERROR · CRITICAL · FATAL 오류, WARN · WARNING 경고, 그 밖은 정보(개발룸 기획서 7.8 · 공통정책 6.1) */
 function logLines(j){
   return j.err
     ? [['2026-08-19 14:02:03','정보','작업을 시작합니다.'],
        ['2026-08-19 14:02:41','정보','데이터셋을 불러옵니다. 12,480건'],
        ['2026-08-19 14:03:55','경고','가속기 메모리 사용률이 94%입니다.'],
+       /* v0.39 · 시각이 적혀 있지 않은 줄은 일시를 - 로 둔다. 수준 단어가 없어 정보다(개발룸 기획서 7.8). 검토용 값이다 */
+       ['-','정보','  File "train.py", line 88, in train_step'],
        ['2026-08-19 14:04:02','오류',j.err],
        ['2026-08-19 14:04:02','오류','작업을 중단합니다.']]
     : [['2026-08-20 09:12:03','정보','작업을 시작합니다.'],
@@ -3783,7 +3804,7 @@ function drawJobDetail(){
     /* 학습 방법은 학습 작업만 둔다(CDE 정책 4.6). 들어가면 항목이 8개라 빈 칸 채움을 빼서 짝수를 맞춘다 */
     + (j.t==='train'? '<dt>학습 방법</dt><dd>'+(TMKO[j.tm]||'<span class="dash">-</span>')+'</dd>' : '')
     + '<dt>제출자</dt><dd>'+userRef(j.u)+'</dd>'
-    + '<dt>CDE</dt><dd>'+(j.cde? j.cde : '<span class="dash">반납됨</span>')+'</dd>'
+    + '<dt>CDE</dt><dd>'+cdeTxt(j)+'</dd>'
     + '<dt>제출일시</dt><dd>'+j.at+'</dd>'
     + '<dt>실행 시간</dt><dd>'+runCell(j)+'</dd>'
     + '<dt>자원</dt><dd>'+jobRes(j)+'</dd>'
@@ -3874,10 +3895,10 @@ function openLog(id){
   document.getElementById('logTitle').textContent = logCur.id;
   document.getElementById('logTarget').innerHTML =
     '<dl class="dl two">'
-    + '<dt>유형</dt><dd>'+logCur.t+'</dd>'
+    + '<dt>유형</dt><dd>'+tKo(logCur.t)+'</dd>'
     + '<dt>제출자</dt><dd>'+userRef(logCur.u)+'</dd>'
     /* CDE 를 반납해도 작업 기록은 남는다. 어디서 돌린 것인지 연결을 남긴다 */
-    + '<dt>CDE</dt><dd>'+(logCur.cde? logCur.cde : '<span class="dash">반납됨</span>')+'</dd>'
+    + '<dt>CDE</dt><dd>'+cdeTxt(logCur)+'</dd>'
     + '<dt>제출일시</dt><dd>'+logCur.at+'</dd>'
     + '</dl>';
   drawLog();
@@ -3977,7 +3998,7 @@ function drawLog(){
          + '<th>메시지</th>'
          + '</tr></thead><tbody>'
          + rows.map(function(r){
-             return '<tr><td class="num">'+r[0]+'</td>'
+             return '<tr><td class="num">'+(r[0]==='-'? '<span class="dash">-</span>' : r[0])+'</td>'
               + '<td><span class="stbadge '+(LGB[r[1]]||'mu')+'">'+r[1]+'</span></td>'
               + '<td>'+r[2]+'</td></tr>';
            }).join('')
