@@ -1,7 +1,14 @@
 <!doctype html>
 <!--
-  콘체르토 매니저 — 홈 목업 v0.21 (2026-11-30)
+  콘체르토 매니저 — 홈 목업 v0.22 (2026-12-01)
   색·컴포넌트 규격의 정본은 컴포넌트 라이브러리다. 이 파일에서 새 값을 만들지 않는다.
+
+  ── v0.22 (2026-12-01) ──
+  · HOME-L01 v0.22 와 같은 버전이다.
+  · 워크스페이스 자원 카드의 스토리지를 TB 고정에서 용량 자동 변환으로 바꿨다(HOME-L01 7.2 · 공통정책 1.4).
+    사용 · 배정을 각각 MB · GB · TB 중 맞는 단위로 바꾼다(1,024 기준). 그래서 `820 GB / 3 TB` 처럼 두 값의 단위가 다를 수 있다.
+    소수는 둘째 자리까지 보이고 끝자리 0은 지운다. 막대는 비율이라 단위와 관계없다.
+  · 샘플 값은 워크스페이스 쿼터와 같이 GB로 바꿨다. 종전 TB 값을 GB로 옮긴 것이고 검토용이다.
 
   ── v0.21 (2026-11-30) ──
   · HOME-L01 v0.21 과 같은 버전이다.
@@ -933,7 +940,7 @@ const HOME = {
     dep:{n:2, ok:2, bad:0}, mon:{rule:0, node:0, dead:0}, task:{req:0, mine:0} },
   'ai-service-team': {
     role:'관리자',
-    acc:{use:5, cap:8}, cpu:{use:38, cap:128}, mem:{use:414, cap:1007}, sto:{use:2.1, cap:5},
+    acc:{use:5, cap:8}, cpu:{use:38, cap:128}, mem:{use:414, cap:1007}, sto:{use:2150, cap:5120},
     prod:6, dev:2,
     cde:{run:1, name:'yj-jupyter-01', left:3}, job:{run:2, wait:1},
     model:{n:12, recent:'qwen3-32b:v2', ago:'2일 전', caching:1},
@@ -944,7 +951,7 @@ const HOME = {
   },
   'ml-research': {
     role:'편집자',
-    acc:{use:2, cap:10}, cpu:{use:22, cap:64}, mem:{use:141, cap:512}, sto:{use:0.8, cap:3},
+    acc:{use:2, cap:10}, cpu:{use:22, cap:64}, mem:{use:141, cap:512}, sto:{use:820, cap:3072},
     prod:8, dev:2,
     cde:{run:0, name:'', left:0}, job:{run:0, wait:0},
     model:{n:6, recent:'gemma-4-12b:v1', ago:'6일 전', caching:0},
@@ -954,7 +961,7 @@ const HOME = {
   },
   'test-npu': {
     role:'뷰어',
-    acc:{use:1, cap:8}, cpu:{use:12, cap:64}, mem:{use:88, cap:512}, sto:{use:0.3, cap:2},
+    acc:{use:1, cap:8}, cpu:{use:12, cap:64}, mem:{use:88, cap:512}, sto:{use:300, cap:2048},
     prod:8, dev:0,
     cde:{run:0, name:'', left:0}, job:{run:0, wait:0},
     model:{n:2, recent:'furiosa-qwen3-32b:v1', ago:'12일 전', caching:0},
@@ -1063,7 +1070,6 @@ function homeData(){
     a.mon.rule+=d.mon.rule; a.mon.node+=d.mon.node; a.mon.dead+=d.mon.dead;
     a.task.req+=d.task.req; a.task.mine+=d.task.mine;
   });
-  a.sto.use=Math.round(a.sto.use*10)/10;
   /* 최근 등록은 합산할 수 없다. 워크스페이스마다 다르므로 `전체` 에서는 비운다 */
   a.model.recent=''; a.cde.name='';
   return {one:false, ws:'전체', d:a, n:ws.length};
@@ -1072,18 +1078,31 @@ function homeData(){
 function pc(o){ return o.cap? Math.round(o.use/o.cap*100) : 0; }
 function barCls(v){ return v>=90? ' crit' : (v>=70? ' warn' : ''); }
 
+/* 스토리지는 용량 자동 변환(공통정책 1.4 · HOME-L01 7.2). 쿼터 값은 GB라 GB에서 바꾼다.
+   1,024 기준, 소수 둘째 자리까지, 끝자리 0은 지운다. 사용 · 배정을 각각 바꿔 단위가 다를 수 있다 */
+function fmtCap(gb){
+  let v=gb, u='GB';
+  if(gb>=1024){ v=gb/1024; u='TB'; }
+  else if(gb>0 && gb<1){ v=gb*1024; u='MB'; }
+  return v.toLocaleString('ko-KR',{maximumFractionDigits:2})+' '+u;
+}
+
+/* unit 이 함수면 값마다 단위를 붙인다(스토리지) */
 function resCard(label, o, unit, sub){
+  const auto=typeof unit==='function';
   /* 배정량이 없으면 막대를 두지 않는다. 분모가 0이라 비율을 그릴 수 없다.
      워크스페이스 패널과 같은 문구를 쓴다(워크스페이스 정책 6.1) */
   if(!o.cap) return '<div class="rescard">'
     + '<div class="res-t">'+label+'</div>'
-    + '<div class="res-v">'+o.use.toLocaleString()+'<small> '+unit+'</small></div>'
+    + '<div class="res-v">'+(auto? unit(o.use) : o.use.toLocaleString()+'<small> '+unit+'</small>')+'</div>'
     + '<div class="res-s">별도 자원을 배정받지 않습니다</div>'
     + '</div>';
   const v=pc(o);
   return '<div class="rescard">'
    + '<div class="res-t">'+label+'</div>'
-   + '<div class="res-v">'+o.use.toLocaleString()+'<small>/ '+o.cap.toLocaleString()+' '+unit+'</small></div>'
+   + '<div class="res-v">'+(auto
+        ? unit(o.use).replace(/ (\S+)$/,'<small>$1 / '+unit(o.cap)+'</small>')
+        : o.use.toLocaleString()+'<small>/ '+o.cap.toLocaleString()+' '+unit+'</small>')+'</div>'
    + '<div class="hbar'+barCls(v)+'"><i style="width:'+v+'%"></i></div>'
    + '<div class="res-s">'+sub+'</div>'
    + '</div>';
@@ -1279,7 +1298,7 @@ function drawHome(){
          + resCard('가속기', d.acc, '장', '운영룸 '+d.prod+'장 · 개발룸 '+d.dev+'장')
          + resCard('CPU', d.cpu, 'Cores', pc(d.cpu)>=70? '잔여가 적습니다' : '잔여 있음')
          + resCard('메모리', d.mem, 'Gi', pc(d.mem)>=70? '잔여가 적습니다' : '잔여 있음')
-         + resCard('스토리지', d.sto, 'TB', '공유 볼륨 포함')
+         + resCard('스토리지', d.sto, fmtCap, '공유 볼륨 포함')
          + '</div>')
     + '</div>';
 
