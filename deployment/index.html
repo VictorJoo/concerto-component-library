@@ -1,8 +1,22 @@
 <!--
-  콘체르토 매니저 · 배포 화면 목업 v0.49 (2026-11-30)
+  콘체르토 매니저 · 배포 화면 목업 v0.50 (2026-12-01)
   색·컴포넌트 규격은 워크스페이스 목업 v0.33 를 그대로 따른다. 이 파일에서 토큰을 새로 만들지 않는다.
 
   ── 변경 ────────────────────────────────────────
+  ── v0.50 (2026-12-01) ──
+  · DEP-L01 v0.50 과 같은 버전이다.
+  · 벤치마크 측정 수치를 소수 둘째 자리까지 반올림해 보인다. 끝자리 0은 채우지 않는다. 결과 리포트의 처리량 · TTFT 평균 · p95 · TPOT 평균 · p95와
+    실행 이력 진행·결과의 TTFT · TPS가 같다(DEP-L01 7.4 · CNTO-47). 받은 값을 그대로 보이면 수치마다 자릿수가 달라진다.
+    완료 이력 두 건의 샘플 값을 소수가 긴 값으로 바꿔 반올림이 보이게 했다. 검토용 값이다.
+  · 가속기 행은 서버가 반올림해 주어 이번에 바꾸지 않았다.
+  · 실행이 지표 수집 간격(15초)보다 짧아 부하 중 값을 수집하지 못하면 KV 캐시 사용률은 0%가 아니라 - 다(DEP-L01 7.4 · CNTO-46).
+    2026-11-22 완료 이력 다음에 짧게 끝난 완료 이력 하나를 더해 이 경우를 보인다. 검토용 값이다.
+  · 공용 워크스페이스는 노드 그룹을 골라도 배포 전 검사에서 잔여 초과(✕)로 막지 않는다(배포 정책 2.3 · 4.7 · DEP-L01 5.3 · CNTO-26).
+    02 자원의 잔여 초과 판정은 이미 공용을 빼고 있었고, 배포 전 검사 한 곳이 공용을 빼지 않아 맞췄다.
+  · 04 검수 02 자원 구역의 잔여 초과 문구에 조치를 붙였다. `{워크스페이스} 운영룸의 잔여 가속기는 {잔여}장입니다. 레플리카 수나 레플리카당 가속기 수를 줄여 주세요.`
+    시분할은 `레플리카당 가속기 수를 줄여 주세요.` 만 둔다. 요청 장수는 바로 위 총 사용량에 있어 뺐다.
+    배정이 0장이면 `이 워크스페이스에 배정된 가속기가 없어 배포할 수 없습니다.` 로, 02 자원 · 배포 전 검사와 같다(DEP-L01 5.3).
+
   ── v0.49 (2026-11-30) ──
   · DEP-L01 v0.49 · 배포 정책 v0.38 과 같은 버전이다.
   · 요청 분배 기준은 02 자원 고급 그대로 둔다. 화면이 02 자원에 구현되어 있어 03 게이트웨이로 옮기는 안은 이번 버전에 넣지 않았다(CON-1399).
@@ -3972,13 +3986,17 @@ const BM=[
      본인 실행·남의 실행을 함께 볼 수 있게 실행 중 두 건을 둔다. 실제 화면에는 없는 검토용 값이다 */
   {st:'실행 중', engine:'AIPerf',  at:'2026-11-23 11:12:23', done:34, total:100, by:'성유진(yj.seong)'},
   {st:'실행 중', engine:'AIPerf',  at:'2026-11-23 10:40:40', done:71, total:100, by:'임승주(sj.lim)'},
-  {st:'완료',   engine:'AIPerf',  at:'2026-11-22 14:02:57', by:'성유진(yj.seong)', upd:'2026-11-22 17:02:14', ttft:186, tps:'42.8',
+  {st:'완료',   engine:'AIPerf',  at:'2026-11-22 14:02:57', by:'성유진(yj.seong)', upd:'2026-11-22 17:02:14', ttft:186.4127, tps:'42.8164',
    /* 부하 구간의 GPU 지표를 성능값과 한 세트로 저장한다(2026-09-14 확인).
       v0.49 · 2026-11-21 부터는 메모리 자리가 KV 캐시 사용률(%)이다. kv 가 그 값이다(DEP-L01 7.4 · CON-1426) */
-   rep:{req:100, ok:100, ttft:{avg:186, p95:241}, tpot:{avg:11.4, p95:16.2}, tps:'42.8', dur:'3시간 0분',
+   rep:{req:100, ok:100, ttft:{avg:186.4127, p95:241.0583}, tpot:{avg:11.4032, p95:16.2219}, tps:'42.8164', dur:'3시간 0분',
         gpu:{util:{avg:78, max:94}, kv:{avg:64, max:82}, pw:{avg:248, max:301}}}},
-  {st:'완료',   engine:'AIPerf',  at:'2026-08-12 09:31:31', by:'임승주(sj.lim)', upd:'2026-08-12 12:31:48', ttft:203, tps:'39.1',
-   rep:{req:100, ok:98,  ttft:{avg:203, p95:288}, tpot:{avg:12.9, p95:19.4}, tps:'39.1', dur:'3시간 0분',
+  /* v0.50 · 수집 간격보다 짧게 끝나 부하 중 KV 캐시 사용률을 수집하지 못한 실행. - 로 보인다(DEP-L01 7.4 · CNTO-46). 검토용 값이다 */
+  {st:'완료',   engine:'AIPerf',  at:'2026-11-20 15:30:12', by:'성유진(yj.seong)', upd:'2026-11-20 15:30:44', ttft:91.2738, tps:'58.4061',
+   rep:{req:100, ok:100, ttft:{avg:91.2738, p95:142.5104}, tpot:{avg:8.0472, p95:10.3359}, tps:'58.4061', dur:'0분 32초',
+        gpu:{util:{avg:12, max:31}, kv:{avg:null, max:null}, pw:{avg:142, max:188}}}},
+  {st:'완료',   engine:'AIPerf',  at:'2026-08-12 09:31:31', by:'임승주(sj.lim)', upd:'2026-08-12 12:31:48', ttft:203.0861, tps:'39.1275',
+   rep:{req:100, ok:98,  ttft:{avg:203.0861, p95:288.5517}, tpot:{avg:12.8946, p95:19.4108}, tps:'39.1275', dur:'3시간 0분',
         gpu:{util:{avg:71, max:88}, mem:{avg:58.2, max:66.1}, pw:{avg:231, max:284}}}},
   /* TPOT 정의가 바뀌기 전 이력이다. TPOT 평균 · p95 를 - 로 둔다(DEP-L01 7.4). 실제 화면에는 없는 검토용 값이다 */
   {st:'완료',   engine:'AIPerf',  at:'2026-08-10 15:20:44', by:'성유진(yj.seong)', upd:'2026-08-10 18:20:51', ttft:214, tps:'37.6',
@@ -4099,7 +4117,7 @@ function dBench(d){
             const cell = b.st==='실행 중'
                 ? b.done+' / '+b.total+'<span class="mver">요청</span>'
               : done
-                ? 'TTFT '+b.ttft+'ms<span class="mver">TPS '+b.tps+'</span>'
+                ? 'TTFT '+bmNum(b.ttft)+'ms<span class="mver">TPS '+bmNum(b.tps)+'</span>'
               /* 실패 사유를 툴팁에 두지 않는다. 툴팁은 항목 설명에 쓰고 그 건에 무슨 일이
                  있었는지는 결과에서 본다(라이브러리 구분 기준 · 개발룸·워크스페이스와 같은 규격) */
               : '<span class="dash">-</span>';
@@ -4143,7 +4161,9 @@ function bmDownload(){
   act('벤치마크 결과를 내려받습니다.');
 }
 /* TPOT 값이 오지 않으면 - 로 둔다. 정의가 바뀌기 전 이력과 결과에 토큰 간 지연이 없는 실행이다(DEP-L01 7.4 · 배포 정책 7.3) */
-function tpotV(v){ return (v===null||v===undefined)? '<span class="dash">-</span>' : v+' ms'; }
+/* v0.50 · 측정 수치는 소수 둘째 자리까지 반올림해 보인다. 끝자리 0은 채우지 않는다(DEP-L01 7.4 · CNTO-47) */
+function bmNum(v){ const n=Number(v); return isFinite(n)? String(Number(n.toFixed(2))) : v; }
+function tpotV(v){ return (v===null||v===undefined)? '<span class="dash">-</span>' : bmNum(v)+' ms'; }
 function openBmRep(ix){
   const b=BM[ix]; if(!b) return;
   document.getElementById('bmSub').textContent = b.engine + ' · ' + b.at;
@@ -4179,9 +4199,9 @@ function openBmRep(ix){
     + '</dl></div>'
     + '<div class="dsec" style="margin:0"><h4>측정 결과</h4><dl class="dl">'
     + '<dt>성공 요청</dt><dd>'+r.ok+' / '+r.req+'</dd>'
-    + '<dt>처리량</dt><dd>'+r.tps+' TPS</dd>'
-    + '<dt>TTFT 평균</dt><dd>'+r.ttft.avg+' ms</dd>'
-    + '<dt>TTFT p95</dt><dd>'+r.ttft.p95+' ms</dd>'
+    + '<dt>처리량</dt><dd>'+bmNum(r.tps)+' TPS</dd>'
+    + '<dt>TTFT 평균</dt><dd>'+bmNum(r.ttft.avg)+' ms</dd>'
+    + '<dt>TTFT p95</dt><dd>'+bmNum(r.ttft.p95)+' ms</dd>'
     + '<dt>TPOT 평균</dt><dd>'+tpotV(r.tpot && r.tpot.avg)+'</dd>'
     + '<dt>TPOT p95</dt><dd>'+tpotV(r.tpot && r.tpot.p95)+'</dd>'
     + '</dl></div>'
@@ -4768,7 +4788,7 @@ function dryRun(){
     /* 운영룸 배정은 가속기 종류별이다(워크스페이스 정책 5.4). 표본 워크스페이스는 운영룸 배정이 한 종류라 합계가 곧 그 종류의 잔여다 */
     /* v0.43 · MPS 는 공유 가속기에 합류하면 할당량을 쓰지 않아 잔여로 판정하지 않는다(배포 정책 4.2 · 4.6) */
     /* v0.46 · 잔여를 넘으면 배포를 막으므로(배포 정책 4.2) ✕ 로 둔다 */
-    if(WF.ws && WF.share!=='mps' && need > free) rows.push({t:'err', s:1, f:(WF.ng && free<gpuFree(WF.ws)? 'ng' : (WF.topo==='pd'?'preRep':'rep')), m:'요청 '+accOf(WF.acc).n+' '+need+'장 · '+(WF.ng && free<gpuFree(WF.ws)? WF.ng+' 노드 그룹' : accOf(WF.acc).n)+' 잔여 '+free+'장',
+    if(WF.ws && !isSysWs(WF.ws) && WF.share!=='mps' && need > free) rows.push({t:'err', s:1, f:(WF.ng && free<gpuFree(WF.ws)? 'ng' : (WF.topo==='pd'?'preRep':'rep')), m:'요청 '+accOf(WF.acc).n+' '+need+'장 · '+(WF.ng && free<gpuFree(WF.ws)? WF.ng+' 노드 그룹' : accOf(WF.acc).n)+' 잔여 '+free+'장',
       d: (WF.ng && free<gpuFree(WF.ws)) ? NG_SHORT : gpuTotal(WF.ws)===0
         ? '이 워크스페이스에 배정된 가속기가 없어 배포할 수 없습니다.'
         : accOf(WF.acc).n+' 잔여를 넘습니다. '+(WF.share==='ts'? '레플리카당 가속기 수를 줄여 주세요.' : '레플리카 수나 레플리카당 가속기 수를 줄여 주세요.')});
@@ -4909,8 +4929,13 @@ function wErrs(){
      어느 한쪽을 지목할 수 없고, 분리 배치면 필드가 넷이 되어 붙일 자리가 없어진다.
      사유는 총 사용량 영역이 맡고 여기서는 배포 버튼을 막는 역할만 한다 */
   /* v0.43 · MPS 는 잔여 초과로 막지 않고 배포 전 검사를 따른다(배포 정책 4.2 · DEP-L01 5.3) */
+  /* v0.50 · 상태만 두 번 말하던 문구에 조치를 붙였다. 요청 장수는 총 사용량에 이미 있어 뺐다(DEP-L01 5.3 잔여 초과).
+     시분할은 레플리카 수와 관계없이 세어(배포 정책 4.6) 레플리카당 가속기 수만 적는다.
+     배정이 0장이면 줄여도 풀리지 않아 조치 없이 상태만 쓴다(DEP-L01 5.3 운영룸 배정 가속기 0장) */
   if(WF.ws && !isSysWs(WF.ws) && WF.share!=='mps' && wTotalGpu()>wFree())
-    e.push({step:1, m:(WF.ng && wFree()<gpuFree(WF.ws)) ? NG_SHORT : WF.ws+' 운영룸의 잔여 가속기는 '+gpuFree(WF.ws)+'장입니다. 지금 '+wTotalGpu()+'장을 요청하고 있습니다.'});
+    e.push({step:1, m:(WF.ng && wFree()<gpuFree(WF.ws)) ? NG_SHORT : gpuTotal(WF.ws)===0
+      ? '이 워크스페이스에 배정된 가속기가 없어 배포할 수 없습니다.'
+      : WF.ws+' 운영룸의 잔여 가속기는 '+gpuFree(WF.ws)+'장입니다. '+(WF.share==='ts'? '레플리카당 가속기 수를 줄여 주세요.' : '레플리카 수나 레플리카당 가속기 수를 줄여 주세요.')});
 
   const nm=WF.name.trim();
   if(!nm) e.push({step:2, f:'name', m:'배포명을 입력해 주세요.'});
