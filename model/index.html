@@ -1,6 +1,13 @@
 <!--
-  콘체르토 매니저 — 모델 화면 목업 v0.45 (2026-11-30)
+  콘체르토 매니저 — 모델 화면 목업 v0.46 (2026-12-02)
   색·컴포넌트 규격의 정본은 컴포넌트 라이브러리다. 이 파일에서 새 값을 만들지 않는다.
+
+  ── v0.46 (2026-12-02) ──
+  · MODEL-L01 v0.46 · 모델 정책 v0.38 과 같은 버전이다.
+  · 공용 워크스페이스에서 노드 캐싱을 요청하면 할당 가속기 종류로 노드 그룹을 비활성으로 두지 않는다. 공용은 배정 없이
+    남은 자원을 쓴다(모델 정책 4.1 · MODEL-L01 7.7 · 워크스페이스 정책 6.1). 계열 · 캐시 불가 · 중지 · 점검 기준은 그대로다.
+    요청 워크스페이스는 스위처 값, 스위처가 전체면 모델이 속한 워크스페이스(전역이면 공용 워크스페이스)다.
+    데모 노드는 모두 할당된 종류라 화면에 보이는 차이는 없다.
 
   ── v0.45 (2026-11-30) ──
   · MODEL-L01 v0.45 · 모델 정책 v0.37 과 같은 버전이다.
@@ -1711,11 +1718,17 @@ const NOCACHE_WHY='캐시를 둘 수 없는 노드라 캐싱할 수 없습니다
 const WSACC_WHY='이 워크스페이스에 할당되지 않은 가속기 종류의 노드 그룹이라 고를 수 없습니다.';
 /* v0.44 · 중지 · 점검 노드는 그 노드만 비활성이다. 그룹에 쓸 수 있는 노드가 하나라도 있으면 그룹을 고를 수 있다(모델 정책 4.1 · MODEL-L01 7.7) */
 const STOP_WHY='중지 · 점검 중인 노드라 캐싱할 수 없습니다.';
+/* 캐싱을 요청하는 워크스페이스. 스위처 값, 전체면 모델이 속한 워크스페이스(전역이면 공용 워크스페이스)다(모델 정책 4.1) */
+function reqWs(m){
+  if(typeof isAll==='function' && !isAll()) return wsCur;
+  return (m && m.scope==='전역') ? '공용 워크스페이스' : (m && m.ws) || '';
+}
 function nodeFamWhy(m,i){
   if(NODES[i].nocache) return NOCACHE_WHY;
   if(NODES[i].st) return STOP_WHY;
   const gg=NODES[i].grp;
-  if(gg && !NODES.some(function(nd){ return nd.grp===gg && WS_ACC.indexOf(nd.acc)>=0; })) return WSACC_WHY;
+  /* v0.46 · 공용 워크스페이스는 배정이 없어 할당 종류로 가르지 않는다(모델 정책 4.1) */
+  if(gg && reqWs(m)!=='공용 워크스페이스' && !NODES.some(function(nd){ return nd.grp===gg && WS_ACC.indexOf(nd.acc)>=0; })) return WSACC_WHY;
   const f=reqFam(m); if(!f) return '';
   if(accFam(NODES[i].acc)!==f) return FAM_WHY;
   const g=NODES[i].grp;
