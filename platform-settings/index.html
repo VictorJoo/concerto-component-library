@@ -2,6 +2,9 @@
   콘체르토 매니저 — 플랫폼 설정 | 사용자 및 역할 목업 v0.19 (2026-12-03)
   색·컴포넌트 규격은 컴포넌트 라이브러리 v0.6 을 따른다. 이 파일에서 토큰을 새로 만들지 않는다.
 
+  ── v0.19 추가 정정 (2026-12-07). 버전은 올리지 않는다 ──
+  · 사용자 추가 이메일 입력란 플레이스홀더를 `이메일을 입력해 주세요.` 로 고쳤다(계정 정책 2.3).
+
   ── v0.19 (2026-12-03) ──
   · SET-USER-L01 v0.19 와 버전을 맞춘다. 기획서 v0.18(11-02 · 문서 현행화 · 로그인 수단 필터 기준 명시)과
     v0.19(11-11 · 다른 최고 관리자를 일반 사용자로 바꿨을 때의 처리 명시)는 목업 변경이 없었다. 화면 내용은 v0.17 과 같다.
@@ -3401,7 +3404,7 @@ function drawUserModal(){
    +   '<input class="inp" id="ufName" onblur="ufCheckName()" oninput="ufNameChange()">'
    +   '<div class="errmsg" id="ufNameErr"></div></div>'
    + '<div class="fld"><label>이메일<span class="req">*</span></label>'
-   +   '<input class="inp" id="ufMail" placeholder="name@okestro.com" onblur="ufCheckMail()" oninput="ufMailChange()">'
+   +   '<input class="inp" id="ufMail" placeholder="이메일을 입력해 주세요." onblur="ufCheckMail()" oninput="ufMailChange()">'
    +   '<div class="errmsg" id="ufMailErr"></div></div>'
    + '<div class="fld"><label>플랫폼 역할<span class="req">*</span></label>'
    +   '<select class="inp" id="ufRole"><option>일반 사용자</option><option>최고 관리자</option></select>'
