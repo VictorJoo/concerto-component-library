@@ -1,5 +1,14 @@
 <!--
-  콘체르토 매니저 · 워크스페이스 화면 목업 v0.72 (2026-12-07)
+  콘체르토 매니저 · 워크스페이스 화면 목업 v0.73 (2026-12-22)
+
+  ── v0.73 (2026-12-22) ──
+  · WKSP-L01 v0.73 과 같은 버전이다(CNTO-59).
+  · 저장소 설정 모달에서 허용 목록 밖 엔드포인트로 거절될 때, 접근 방식이 STS면 엔드포인트 URL 칸이 아니라 모달 위 알림으로 남긴다.
+    서버가 엔드포인트 URL과 STS 엔드포인트 URL을 같은 코드로 거절해 어느 칸인지 가를 수 없다. STS 시험 실패와 같은 자리 · 형식이다.
+    제목 `저장하지 못했습니다`, 본문 `허용되지 않은 엔드포인트입니다. 엔드포인트 URL과 STS 엔드포인트 URL을 확인하거나 최고 관리자에게 허용 목록 추가를 요청해 주세요.`
+    직접 접근은 지금처럼 엔드포인트 URL 칸 인라인 에러다. 데모는 두 주소 중 하나에 not-allowed 가 들어가면 거절한다 — 검토용
+  · 연결 확인도 허용 목록 밖이면 거절된다. 결과는 연결 확인 결과 자리에 `연결 확인 실패` 알림으로 남긴다(WKSP-L01 5.2).
+  · 저장소 설정 모달의 알림 박스(연결 확인 결과 · 저장하지 못했습니다)에 라이브러리 아이콘(.aic)을 붙였다. 종전에는 아이콘 없이 그려 라이브러리 알림 박스와 달랐다.
 
   ── v0.72 (2026-12-07) ──
   · WKSP-L01 v0.72 와 같은 버전이다.
@@ -5641,9 +5650,18 @@ function verifyTable(fails){
     + '</tbody></table>';
 }
 function byVerify(){
+  /* 허용 목록 밖 엔드포인트는 연결 확인도 거절된다(WKSP-L01 5.2 · 워크스페이스 정책 2.4). 결과는 연결 확인 결과 자리에 남긴다.
+     데모는 주소에 not-allowed 가 들어가면 거절한다 — 검토용 */
+  const gv=function(id){ const e=document.getElementById(id); return e? e.value.trim() : ''; };
+  if(/not-allowed/.test(gv('byUrl')) || (byMode==='sts' && /not-allowed/.test(gv('byStsUrl')))){
+    document.getElementById('byVerifyRes').innerHTML='<div class="alertbox crit" style="margin-bottom:0"><svg class="aic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">'+AICO.crit+'</svg><div class="atx"><b>연결 확인 실패</b>'
+      +'<div>'+(byMode==='sts'? '허용되지 않은 엔드포인트입니다. 엔드포인트 URL과 STS 엔드포인트 URL을 확인하거나 최고 관리자에게 허용 목록 추가를 요청해 주세요.'
+                              : '허용되지 않은 엔드포인트입니다. 최고 관리자에게 허용 목록 추가를 요청해 주세요.')+'</div></div></div>';
+    return;
+  }
   const fails = (byVerifySeq++%2)? [1,4] : [];
   document.getElementById('byVerifyRes').innerHTML =
-    '<div class="alertbox '+(fails.length?'crit':'info')+'" style="margin-bottom:0"><div class="atx"><b>'
+    '<div class="alertbox '+(fails.length?'crit':'info')+'" style="margin-bottom:0"><svg class="aic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">'+AICO[fails.length?'crit':'info']+'</svg><div class="atx"><b>'
     + (fails.length? '연결 확인 실패 · 항목 '+fails.length+'개' : '연결 확인 통과') + '</b>'
     + verifyTable(fails) + '</div></div>';
   byCool=1; drawByVerifyBtn();
@@ -5672,17 +5690,24 @@ function submitByob(){
     const hasSec=!!(c.secret) && !bySecEdit;
     const bad=['byUrl','byBucket','byKey'].concat(hasSec?[]:['bySec']).concat(byMode==='sts'?['byStsUrl','byArn']:[]).filter(function(id){ const b=!g(id); byErr(id,b); return b; });
     if(bad.length){ document.getElementById(bad[0]).focus(); return; }
-    /* 허용 목록 밖 엔드포인트는 거절된다(WKSP-L01 5.2). 데모는 주소에 not-allowed 가 들어가면 거절한다 — 검토용 */
-    if(/not-allowed/.test(g('byUrl'))){
+    /* 허용 목록 밖 엔드포인트는 거절된다(WKSP-L01 5.2). 데모는 주소에 not-allowed 가 들어가면 거절한다 — 검토용.
+       STS면 서버가 엔드포인트 URL과 STS 엔드포인트 URL을 같은 코드로 거절해 어느 칸인지 가를 수 없어 모달 위 알림으로 남긴다.
+       STS 시험 실패와 같은 자리 · 형식이다. 직접 접근은 엔드포인트 URL만 검사해 그 칸 인라인 에러다 */
+    document.getElementById('byAlert').innerHTML='';
+    if(byMode==='sts' && (/not-allowed/.test(g('byUrl')) || /not-allowed/.test(g('byStsUrl')))){
+      document.getElementById('byAlert').innerHTML='<div class="alertbox crit"><svg class="aic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">'+AICO.crit+'</svg><div class="atx"><b>저장하지 못했습니다</b>'
+        +'<div>허용되지 않은 엔드포인트입니다. 엔드포인트 URL과 STS 엔드포인트 URL을 확인하거나 최고 관리자에게 허용 목록 추가를 요청해 주세요.</div></div></div>';
+      return;
+    }
+    if(byMode!=='sts' && /not-allowed/.test(g('byUrl'))){
       const e=document.getElementById('byUrlErr'); e.textContent='허용되지 않은 엔드포인트입니다. 최고 관리자에게 허용 목록 추가를 요청해 주세요.';
       byErr('byUrl',true); document.getElementById('byUrl').focus(); return;
     }
     document.getElementById('byUrlErr').textContent='엔드포인트 URL을 입력해 주세요.';
     /* STS 는 저장 전에 시험 호출을 통과해야 한다(워크스페이스 정책 2.4). 실패하면 모달 위 알림으로 남긴다.
        데모는 역할 ARN 이 arn: 으로 시작하지 않으면 실패한다 — 검토용 */
-    document.getElementById('byAlert').innerHTML='';
     if(byMode==='sts' && !/^arn:/.test(g('byArn'))){
-      document.getElementById('byAlert').innerHTML='<div class="alertbox crit"><div class="atx"><b>저장하지 못했습니다</b>'
+      document.getElementById('byAlert').innerHTML='<div class="alertbox crit"><svg class="aic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">'+AICO.crit+'</svg><div class="atx"><b>저장하지 못했습니다</b>'
         +'<div>임시 보안 자격 증명을 받지 못했습니다. STS 엔드포인트 URL과 역할 ARN을 확인해 주세요.</div></div></div>';
       return;
     }
