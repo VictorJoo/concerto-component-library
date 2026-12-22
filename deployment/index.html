@@ -15,6 +15,8 @@
   · 배포 실행이 엔진 버전 없음으로 거절되면 차단 안내 모달 `배포할 수 없습니다` 로 원인과 조치를 알린다. 페이지와 입력값은 그대로다
     (DEP-L01 5.3 · 공통정책 7.10). 데모 바 `배포 실행: 엔진 버전 없음으로 거절` 로 본다.
   · 동작 확인 실패 6종 문구(DEP-L01 6장). 데모 바 `동작 확인: 실패 종류` 로 본다. 외부 배포는 실패 종류와 관계없이 그 밖의 실패 문구다.
+  · 노드 그룹을 고르지 않았는데 고른 가속기와 제조사가 같은 노드에 모델 캐시가 없으면 배포 전 검사 ✕ `{제조사} 가속기 노드에 모델이 캐싱되어 있지 않습니다.`,
+    누르면 가속기 종류로 이동(배포 정책 2.3 · DEP-L01 5.3 · CNTO-61). NPU 노드 그룹에만 캐싱된 모델 solar-mini-4 를 목록에 더했다. 검토용 값이다.
 
   ── v0.50 (2026-12-01) ──
   · DEP-L01 v0.50 과 같은 버전이다.
@@ -2815,6 +2817,7 @@ const MODELS=[
  {n:'furiosa-qwen3-32b-fp8', v:'latest', cached:true, kind:'npu',
   req:{gpu:4, ctx:32768, note:'RNGD 4장 기준으로 컴파일한 모델입니다.', src:{gpu:'모델 파일', ctx:'모델 파일', note:'관리자 입력'}}},
  {n:'gpt-oss-20b', v:'latest', cached:true},
+ {n:'solar-mini-4', v:'1.0.0', cached:true, cg:['rngd-a']},
  {n:'gpt-oss-120b-furiosa', v:'1.0.0', cached:false, kind:'npu',
   /* NPU 모델은 컴파일한 장수로 고정된다. gpt-oss-120b 아티팩트는 PE 32개 = RNGD 4장(모델 운영 판단 가이드 2.4 · Furiosa RNGD 모델 별 요구 NPU 수) */
   req:{gpu:4, ctx:65536, note:'RNGD 4장 기준으로 컴파일한 모델입니다.', src:{gpu:'모델 파일', ctx:'모델 파일', note:'관리자 입력'}}},
@@ -2828,6 +2831,8 @@ const MODELS=[
 /* v0.45 · 노드 그룹(배포 정책 4.7). 운영룸 클러스터의 노드 그룹이다. 검토용 샘플이다.
    cg 는 모델이 캐싱된 노드 그룹이다. 캐싱된 모델에 cg 가 없으면 h200-a 에만 캐싱된 것으로 본다 */
 const NODE_GROUPS=['h200-a','h200-b','h100-a','rngd-a'];
+/* v0.51 · 노드 그룹의 가속기 제조사(NVIDIA · Furiosa). 검토용 샘플은 이름으로 가른다 */
+function ngKind(g){ return g.indexOf('rngd')===0? 'npu' : 'gpu'; }
 function modelCg(m){ return (m && m.cached)? (m.cg || (m.kind==='npu'? ['rngd-a'] : ['h200-a'])) : []; }
 const NG_DIS='모델이 캐싱되지 않은 노드 그룹은 고를 수 없습니다.';
 /* v0.47 · 노드 그룹별 남은 가속기 장 수. 그 그룹에서 고른 모델이 캐싱된 노드의 빈 장 수다(배포 정책 4.7 · CON-1244). 검토용 값이다.
@@ -4871,6 +4876,10 @@ function dryRun(){
     /* v0.46 · 마지막 확인으로 다시 본다. 고른 뒤 상태가 바뀔 수 있다(배포 정책 2.3) */
     if(wm && !wm.cached) rows.push({t:'err', s:0, f:'model', m:'노드에 캐싱되지 않은 모델은 배포할 수 없습니다.', d:'모델 화면에서 노드 캐싱을 먼저 해 주세요.'});
     if(wm && WF.acc && !accOk(wm, WF.acc)) rows.push({t:'err', s:1, f:'acc', m:'이 모델은 '+accReqName(wm)+'용입니다.', d:'가속기 종류를 다시 골라 주세요.'});
+    /* v0.51 · 노드 그룹을 고르지 않았는데 고른 가속기와 제조사가 같은 노드에 모델 캐시가 없으면 ✕(배포 정책 2.3 · DEP-L01 5.3 · CNTO-61).
+       노드 그룹 목록을 읽지 못하면 판정하지 않는다. 모델과 계열이 다른 가속기는 위 ✕ 하나로 둔다 */
+    if(wm && wm.cached && !WF.ng && !NG_EMPTY && WF.acc && accOk(wm, WF.acc) && modelCg(wm).every(function(g){ return ngKind(g)!==accOf(WF.acc).kind; }))
+      rows.push({t:'err', s:1, f:'acc', m:(accOf(WF.acc).kind==='npu'? 'Furiosa' : 'NVIDIA')+' 가속기 노드에 모델이 캐싱되어 있지 않습니다.', d:'가속기 종류를 다시 고르거나 모델 화면에서 노드 캐싱을 먼저 해 주세요.'});
     if(wm && wm.cached && WF.ng && modelCg(wm).indexOf(WF.ng)<0) rows.push({t:'err', s:1, f:'ng', m:'고른 노드 그룹에 모델이 캐싱되어 있지 않습니다.', d:'노드 그룹을 다시 골라 주세요.'});
     if(q.gpu && (String(WF.gpu)!==String(q.gpu) || (WF.topo==='pd' && String(WF.preGpu)!==String(q.gpu))))
       rows.push({t:'err', s:1, f:(WF.topo==='pd'?'preGpu':'gpu'), m:'레플리카당 가속기 수가 모델 요구 값('+q.gpu+'장)과 다릅니다.'});
