@@ -1,5 +1,13 @@
 <!--
-  콘체르토 매니저 — 플랫폼 설정 | 연동 및 알림 목업 v0.23 (2026-11-12)
+  콘체르토 매니저 — 플랫폼 설정 | 연동 및 알림 목업 v0.24 (2026-12-22)
+
+  ── v0.24 (2026-12-22) ──
+  · SET-INTEG-L01 v0.24 와 같은 버전이다(CNTO-59).
+  · 워크스페이스 전용 저장소 허용 목록을 호스트 이름 · IP 주소 · IP 대역(CIDR)으로 받는다. 주소를 붙여 넣으면 호스트만 남겨 저장한다
+    (프로토콜 · 포트 · 경로 · 끝의 / 를 버림, CON-954 11-09). 호스트 이름은 `*.example.com` 와일드카드를 받는다. 최대 100개.
+    형식이 아닌 줄의 문구는 그대로 `올바른 주소 형식이 아닙니다. {N}번째 줄을 확인해 주세요.` 이고 검사 기준만 바꿨다. 100개를 넘으면 `100개까지 입력할 수 있습니다.`(5.2).
+    대소문자는 소문자로 맞춰 저장한다. 힌트에 호스트만 저장한다는 문장을 더하고, 적용 시점을 `다음 연결 확인 · 사용 때부터`로 고치고(CON-954 11-09), 힌트 첫 문장과 플레이스홀더를 호스트 이름으로, 데모 값을 호스트 이름 · 대역으로 바꿨다.
+  · 모델 가져오기 기본 URL 검증 주석에서 허용 목록 참조를 뗐다. 기준(http · https로 시작)은 그대로다.
 
   ── v0.23 (2026-11-12) ──
   · 모델 가져오기 기본 URL을 저장할 때 형식을 검증한다. http(s) 주소가 아니면 인라인 에러 `올바른 주소 형식이 아닙니다.` (허용 목록과 같은 기준 · 공통정책 7.8)
@@ -2504,7 +2512,7 @@ const CHST={'정상':'ok','실패':'cr','미확인':'mu'};
 const EXT={
   s3:{ url:'http://concerto-minio.concerto.svc.cluster.local:9000', key:'minioadmin', secret:true },
   /* 워크스페이스 전용 저장소 허용 목록(SET-INTEG-L01 7.1 · CON-955). 비면 제한 없음. 값은 데모용이다 */
-  allow:['https://s3.ap-northeast-2.amazonaws.com','https://minio.lab.okestro.com:9000'],
+  allow:['s3.ap-northeast-2.amazonaws.com','*.lab.okestro.com','10.20.0.0/16'],
   harbor:{ url:'http://192.168.102.131:30002', robot:'robot$concerto-admin', secret:true,
            model:'model-registry', engine:'llm-runtime' },
   /* 플랫폼 전역 Hugging Face 연결(SET-INTEG-L01 7.8 · 워크스페이스 정책 8.1). 기본 URL 이 비면 https://huggingface.co 를 쓴다.
@@ -4028,7 +4036,7 @@ function secActs(key, title, done){
            /* 메일 서버는 포트 · 발신자 주소 형식을 저장할 때 검증한다(기획서 7.7 · 공통정책 7.8) */
            ? '<button class="btn sm" onclick="mailSave()">저장</button>'
            : key==='hf'
-           /* 모델 가져오기 기본 URL도 저장할 때 형식을 검증한다. 허용 목록과 같은 기준 · 문구(7.8) */
+           /* 모델 가져오기 기본 URL도 저장할 때 형식을 검증한다. http · https로 시작해야 한다(7.8) */
            ? '<button class="btn sm" onclick="hfSave()">저장</button>'
            : '<button class="btn sm" onclick="tgEdit(\''+key+'\');act(\''+title+' 설정을 저장했습니다.\')">저장</button>')
       /* 설정 전에는 확인할 값이 없다. 결과는 토스트가 아니라 폼 위 알림으로 남긴다 —
@@ -4167,22 +4175,47 @@ function allowSec(){
        : '<button class="btn ghost sm" onclick="tgEdit(\'allow\')">수정</button>')+'</div></div>'
    + (on
       ? '<div class="fld"><label>허용 엔드포인트</label>'
-        + '<textarea class="inp" id="allowTa" rows="5" style="width:100%;font-family:ui-monospace,Menlo,monospace" placeholder="https://s3.example.com">'+esc(L.join('\n'))+'</textarea>'
+        + '<textarea class="inp" id="allowTa" rows="5" style="width:100%;font-family:ui-monospace,Menlo,monospace" placeholder="s3.example.com">'+esc(L.join('\n'))+'</textarea>'
         + '<div class="errmsg" id="allowErr"></div>'
-        + '<div class="hint">한 줄에 하나씩 입력합니다. 비워 두면 제한하지 않습니다. 이미 저장된 워크스페이스 저장소 설정에는 다음 저장 · 연결 확인 때부터 적용됩니다.</div></div>'
+        + '<div class="hint">호스트 이름 · IP 주소 · IP 대역(CIDR)을 한 줄에 하나씩 입력합니다. 주소를 붙여 넣으면 호스트만 저장합니다. 비워 두면 제한하지 않습니다. 이미 저장된 워크스페이스 저장소 설정에는 다음 연결 확인 · 사용 때부터 적용됩니다.</div></div>'
       : dl([['허용 엔드포인트', L.length? L.map(esc).join('<br>') : '제한 없음']]))
    + '</div>';
 }
+/* 항목은 호스트 이름(`*.` 와일드카드 선택) · IP 주소 · IP 대역(CIDR)이다. 서버 검증과 같은 기준이다(SET-INTEG-L01 5.1 · 5.2 · CNTO-59).
+   http(s) 주소 · 포트 · 경로는 받지 않는다. 대소문자는 소문자로 맞춘다 */
+const ALLOW_HOST=/^(?:\*\.)?(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)*[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
+function allowIp(v){
+  const m=v.split('/'); if(m.length>2) return false;
+  const a=m[0], pre=m[1];
+  if(/^\d{1,3}(\.\d{1,3}){3}$/.test(a)){
+    if(!a.split('.').every(function(x){ return +x<=255; })) return false;
+    return pre===undefined || (/^\d{1,2}$/.test(pre) && +pre<=32);
+  }
+  if(a.indexOf(':')>=0 && /^[0-9a-f:.]+$/.test(a) && (a.match(/::/g)||[]).length<=1){
+    return pre===undefined || (/^\d{1,3}$/.test(pre) && +pre<=128);
+  }
+  return false;
+}
+function allowEntryOk(v){ return allowIp(v) || ALLOW_HOST.test(v); }
+/* 주소를 붙여 넣으면 호스트만 남긴다(기획서 5.1 · CON-954 11-09). 프로토콜 · 포트 · 경로 · 끝의 / 를 버린다. CIDR(/숫자)은 그대로 둔다 */
+function allowHostOf(s){
+  if(/^[a-z][a-z0-9+.-]*:\/\//.test(s)) s=s.replace(/^[a-z][a-z0-9+.-]*:\/\//,'');
+  if(/^[0-9.]+\/\d{1,2}$/.test(s) || /^[0-9a-f:]+\/\d{1,3}$/.test(s)) return s;
+  s=s.split('/')[0];
+  if(/^\[.*\]/.test(s)) return s.replace(/^\[(.*)\].*$/,'$1');
+  if(s.split(':').length===2) s=s.split(':')[0];
+  return s;
+}
 function allowSave(){
   const ta=$('allowTa'), err=$('allowErr');
-  const lines=ta.value.split('\n').map(function(s){ return s.trim(); });
-  let bad=-1, n=0;
-  lines.forEach(function(s,i){ if(bad<0 && s && !/^https?:\/\/[^\s/]+/.test(s)) bad=i; });
-  if(bad>=0){
-    err.textContent='올바른 주소 형식이 아닙니다. '+(bad+1)+'번째 줄을 확인해 주세요.';
-    err.classList.add('show'); ta.classList.add('err'); ta.focus(); return;
-  }
-  EXT.allow=lines.filter(function(s,i,a){ return s && a.indexOf(s)===i; });
+  const lines=ta.value.split('\n').map(function(s){ return allowHostOf(s.trim().toLowerCase()); });
+  let bad=-1;
+  lines.forEach(function(s,i){ if(bad<0 && s && !allowEntryOk(s)) bad=i; });
+  const showErr=function(msg){ err.textContent=msg; err.classList.add('show'); ta.classList.add('err'); ta.focus(); };
+  if(bad>=0){ showErr('올바른 주소 형식이 아닙니다. '+(bad+1)+'번째 줄을 확인해 주세요.'); return; }
+  const list=lines.filter(function(s,i,a){ return s && a.indexOf(s)===i; });
+  if(list.length>100){ showErr('100개까지 입력할 수 있습니다.'); return; }
+  EXT.allow=list;
   editSec=''; drawExt(); act('허용 목록 설정을 저장했습니다.');
 }
 
