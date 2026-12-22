@@ -1,7 +1,15 @@
 <!doctype html>
 <!--
-  콘체르토 매니저 — 알림 목업 v0.21 (2026-12-02)
+  콘체르토 매니저 — 알림 목업 v0.22 (2026-12-22)
   색·컴포넌트 규격의 정본은 컴포넌트 라이브러리다. 이 파일에서 새 값을 만들지 않는다.
+
+  ── v0.22 (2026-12-22) ──
+  · SYS-NOTI-L01 v0.22 와 같은 버전이다.
+  · 선택 해제 시점을 기획서 6장 행 상태에 맞췄다(CON-1181 · CON-1460 · CNTO-56).
+    선택 읽음 · 안 읽음 · 모두 읽음이 처리되면 선택을 비우고, 실패하면 다시 시도할 수 있게 선택을 남긴다.
+    읽음 구분을 바꾸면 비운다(종전과 같음).
+  · 데모 바 `처리 결과` 를 더했다. `실패` 로 두면 읽음 처리 요청이 실패한 경우를 본다 —
+    읽음 상태가 바뀌지 않고, 토스트 `{작업명}에 실패했습니다.`(공통정책 7.7)를 보이고, 선택이 남는다.
 
   ── v0.21 (2026-12-02) ──
   · SYS-NOTI-L01 v0.21 · 알림 정책 v0.25 와 같은 버전이다.
@@ -1993,6 +2001,9 @@ body.panel-on .cardgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
   <span class="dgrp"><span class="demo-label">다운로드:</span>
   <button class="dlov on" onclick="DL_OVER=false;document.querySelectorAll('#demoBar .dlov').forEach(function(b){b.classList.remove('on')});this.classList.add('on')">기본</button>
   <button class="dlov" onclick="DL_OVER=true;document.querySelectorAll('#demoBar .dlov').forEach(function(b){b.classList.remove('on')});this.classList.add('on')">10,000건 초과</button></span>
+  <span class="dgrp"><span class="demo-label">처리 결과:</span>
+  <button class="rdf on" onclick="READ_FAIL=false;document.querySelectorAll('#demoBar .rdf').forEach(function(b){b.classList.remove('on')});this.classList.add('on')">성공</button>
+  <button class="rdf" onclick="READ_FAIL=true;document.querySelectorAll('#demoBar .rdf').forEach(function(b){b.classList.remove('on')});this.classList.add('on')">실패</button></span>
   <span class="dgrp"><span class="demo-label">팝오버:</span>
     <button onclick="demoNoti(event)">열기</button></span>
   <span class="dgrp"><span class="demo-label">테마:</span>
@@ -2683,6 +2694,7 @@ function dlNoti(){
 
 /* 읽음을 되돌린다. 배지가 다시 늘어난다 */
 function unreadSelected(){
+  if(READ_FAIL){ readFailed('안 읽음 처리'); return; }
   const n=sel.length;
   sel.forEach(function(i){ NOTI[i].read = false; });
   sel=[]; drawList();
@@ -2700,6 +2712,7 @@ function askAllRead(){
 }
 /* 목록에서 사라지지 않는다. 읽음 표시만 지운다(5.5) */
 function allRead(){
+  if(READ_FAIL){ readFailed('모두 읽음 처리'); return; }
   const n=unread();
   base().forEach(function(x){ x.read = true; });
   sel=[]; drawList();
@@ -2732,7 +2745,11 @@ function tgAll(on){
 }
 function curView(){ const r=list(); return r.slice((page-1)*per, page*per); }
 /* 이동하지 않고 읽음만 처리한다. 20건 중 3건만 봤는데 모두 읽음을 누르면 나머지를 놓친다 */
+/* 데모 바 `처리 결과` — 실패면 상태를 바꾸지 않고 선택을 남긴다(SYS-NOTI-L01 6장 행 상태) */
+let READ_FAIL=false;
+function readFailed(op){ drawList(); toast('cr', op+'에 실패했습니다.'); }
 function readSelected(){
+  if(READ_FAIL){ readFailed('읽음 처리'); return; }
   const n=sel.length;
   sel.forEach(function(i){ NOTI[i].read = true; });
   sel=[]; drawList();
