@@ -1,8 +1,21 @@
 <!--
-  콘체르토 매니저 · 배포 화면 목업 v0.50 (2026-12-01)
+  콘체르토 매니저 · 배포 화면 목업 v0.51 (2026-12-21)
   색·컴포넌트 규격은 워크스페이스 목업 v0.33 를 그대로 따른다. 이 파일에서 토큰을 새로 만들지 않는다.
 
   ── 변경 ────────────────────────────────────────
+  ── v0.51 (2026-12-21) ──
+  · DEP-L01 v0.51 · 배포 정책 v0.41 과 같은 버전이다.
+  · 생성 중 배포에도 종료를 연다. 설정 변경을 반영하는 중이면 종료를 비활성으로 두고 사유 `설정을 반영하는 중에는 종료할 수 없습니다.`(배포 정책 2.7 · 3.2 · DEP-L01 5.3).
+    행 메뉴 · 패널 · 상세가 같다. 일시중지 · 재시작 · 설정 변경은 생성 중 전체에서 그대로 막는다.
+    설정을 반영하는 중인 생성 중 배포 llama-3-1-8b-tuning 을 목록에 더했다. 검토용 값이다.
+  · 엔진 인자 직접 입력에서 값을 비워도 줄을 버리지 않고 이름만 반영한다(배포 정책 5.3 · DEP-L01 7.3). 입력 규칙이라 자리표시가 아니라
+    직접 입력 아래 hint `값이 없는 인자는 값을 비우고 이름만 넣습니다.` 로 둔다(컴포넌트 라이브러리 「툴팁 · hint · 알림 박스 구분」).
+    검수 요약도 값 없이 이름만 보인다.
+  · 모니터링 탭 가속기 메모리 카드: 사용량과 전체를 소수 첫째 자리로(예: 62.4 / 141.0 GB). 카드 이름을 7.6 대로 `가속기 메모리` 로(DEP-L01 7.6 · CON-1523).
+  · 배포 실행이 엔진 버전 없음으로 거절되면 차단 안내 모달 `배포할 수 없습니다` 로 원인과 조치를 알린다. 페이지와 입력값은 그대로다
+    (DEP-L01 5.3 · 공통정책 7.10). 데모 바 `배포 실행: 엔진 버전 없음으로 거절` 로 본다.
+  · 동작 확인 실패 6종 문구(DEP-L01 6장). 데모 바 `동작 확인: 실패 종류` 로 본다. 외부 배포는 실패 종류와 관계없이 그 밖의 실패 문구다.
+
   ── v0.50 (2026-12-01) ──
   · DEP-L01 v0.50 과 같은 버전이다.
   · 벤치마크 측정 수치를 소수 둘째 자리까지 반올림해 보인다. 끝자리 0은 채우지 않는다. 결과 리포트의 처리량 · TTFT 평균 · p95 · TPOT 평균 · p95와
@@ -2650,6 +2663,16 @@ body.panel-on .cardgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
   <button onclick="demoKeyReject()">키 거절</button>
   <!-- v0.49 · 검토용 처리. 실제 화면에는 없다 -->
   <button onclick="demoKeyQuota()">한도 초과</button>
+  <!-- v0.51 · 검토용 처리. 실제 화면에는 없다 -->
+  <select id="tstFailSel" onchange="demoTstFail(this.value)">
+    <option value="">실패 종류</option>
+    <option value="conn">연결 실패</option>
+    <option value="timeout">응답 시간 초과</option>
+    <option value="status">실패 응답</option>
+    <option value="other">그 밖의 실패</option>
+    <option value="addr">호출 주소 확인 불가</option>
+    <option value="noep">엔드포인트 없음</option>
+  </select>
   <!-- v0.49 · 검토용 처리. 실제 화면에는 없다. 저장을 시작하기 전에 만든 배포처럼 남은 사건이 없을 때다 -->
   <span class="demo-label" style="margin-left:12px;">주요 이벤트:</span>
   <button class="evn on" onclick="setEvNone(false,this)">있음</button>
@@ -2657,6 +2680,8 @@ body.panel-on .cardgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
   <!-- v0.41 · 검토용 처리. 실제 화면에는 없다 -->
   <span class="demo-label" style="margin-left:12px;">배포 실행:</span>
   <button onclick="demoDeployRej()">캐싱 안 된 모델로 거절</button>
+  <!-- v0.51 · 검토용 처리. 실제 화면에는 없다 -->
+  <button onclick="demoDeployRejEng()">엔진 버전 없음으로 거절</button>
   <!-- v0.43 · 검토용 처리. 실제 화면에는 없다. 클러스터 할당 방식과 가속기 공유 거절을 흉내 낸다 -->
   <span class="demo-label" style="margin-left:12px;">가속기 공유:</span>
   <button class="ca on" onclick="setClAlloc('dra',this)">DRA 클러스터</button>
@@ -2845,6 +2870,12 @@ const DEPS=[
   type:'자체 배포', st:'생성 중', rep:0, tgt:2, acc:'nvidia-h200-mig', gpu:2, topo:'단일',
   owner:'유지현(jh.yu)', at:'2026-08-18 09:41:25', upd:'2026-08-18 12:41:42', health:'-',
   ep:'https://gw.concerto.okestro.io/v1', gw:true, host:'', tls:false, auth:true, obs:true, keys:[]},
+
+ /* v0.51 · 설정 변경을 반영하는 중인 배포(원천값 UPDATING). 화면 상태는 생성 중이고 종료만 막힌다(DEP-L01 5.3). 검토용 값이다 */
+ {n:'llama-3-1-8b-tuning', ws:'ai-service-team', model:'llama-3.1-8b-instruct', mver:'latest',
+  type:'자체 배포', st:'생성 중', updating:true, rep:1, tgt:2, acc:'nvidia-h200-mig', gpu:1, topo:'단일',
+  owner:'성유진(yj.seong)', at:'2026-08-10 09:12:30', upd:'2026-08-18 13:05:11', health:'-',
+  ep:'https://gw.ai-service.concerto.io/v1', gw:true, host:'gw.ai-service.concerto.io', tls:true, auth:true, obs:true, keys:[]},
 
  {n:'furiosa-qwen3-32b-npu', ws:'test-npu', model:'furiosa-qwen3-32b-fp8', mver:'latest',
   type:'자체 배포', st:'오류', rep:0, tgt:2, acc:'furiosa-rngd', gpu:8, topo:'단일',
@@ -3057,6 +3088,11 @@ function accVram(k){ const a=ACCS.find(x=>x.k===k); return a? a.vram : ''; }
 /* 상태로 잠시 막히는 작업은 미노출이 아니라 비활성으로 두고 사유를 안내한다.
    권한 없는 기능의 미노출(공통정책 7.10)과 구분한다 */
 function busy(d){ return d.st==='생성 중'||d.st==='삭제 중'; }
+/* v0.51 · 종료는 삭제 중이 아니면 열고, 생성 중은 설정 변경을 반영하는 중(updating)일 때만 막는다(배포 정책 2.7 · 3.2 · DEP-L01 5.3).
+   반영 중인지는 화면이 그릴 때 알 수 있어 비활성 + 사유 툴팁이다(공통정책 7.10) */
+const TERM_UPDATING='설정을 반영하는 중에는 종료할 수 없습니다.';
+function termBlocked(d){ return d.st==='삭제 중' || (d.st==='생성 중' && !!d.updating); }
+function termWhy(d){ return d.st==='생성 중' && d.updating ? TERM_UPDATING : '지금은 '+d.st+' 상태라 실행할 수 없습니다.'; }
 /* 파드가 떠 있어 멈추거나 다시 띄울 수 있는 상태.
    오류는 기동은 했으나 요청을 처리하지 못하는 것이라 재시작으로 고칠 수 있고
    자원을 반환하고 멈출 수도 있다 */
@@ -3289,9 +3325,9 @@ function rowMore(i){
   if(!canDeploy()) return '';
   const b=busy(d);
   const why='지금은 '+d.st+' 상태라 실행할 수 없습니다.';
-  function mi(label,fn,dis,cls){
+  function mi(label,fn,dis,cls,tip){
     const bt='<button'+(cls?' class="'+cls+'"':'')+(dis?' disabled':' onclick="event.stopPropagation();'+fn+'"')+'>'+label+'</button>';
-    return dis? disTip(bt, why) : bt;
+    return dis? disTip(bt, tip||why) : bt;
   }
   const head='<div class="more" id="mo'+i+'"><button class="morebtn" onclick="tgMore(event,\'mo'+i+'\')">⋯</button><div class="rowmenu">';
   /* 외부 배포는 콘체르토가 기동·자원을 관리하지 않아 제어 액션을 두지 않는다.
@@ -3304,7 +3340,7 @@ function rowMore(i){
     return head
      + mi('설정 변경','openCfg('+i+')', b)
      + mi('다시 시도','startDep('+i+')', b)
-     + '<hr>' + mi('종료','delDep('+i+')', b, 'd')
+     + '<hr>' + mi('종료','delDep('+i+')', termBlocked(d), 'd', termWhy(d))
      + '</div></div>';
   return head
    /* 중지는 정상 기동된 적이 있어 같은 설정으로 다시 올린다. 생성 실패와 구분하려고
@@ -3314,7 +3350,7 @@ function rowMore(i){
    + (d.st==='중지됨'? '' : mi('재시작','restartDep('+i+')', b||!restartable(d)))
    + mi('설정 변경','openCfg('+i+')', b)
    + '<hr>'
-   + mi('종료','delDep('+i+')', b, 'd')
+   + mi('종료','delDep('+i+')', termBlocked(d), 'd', termWhy(d))
    /* v0.40 · 강제 삭제 — 지연 사유가 붙은 삭제 중에만, 최고 관리자 · WS 관리자에게만(배포 정책 3.3 · 9장 · 공통정책 7.10) */
    + (stalled(d) && canForce()? mi('강제 삭제','forceDel('+i+')', false, 'd') : '')
    + '</div></div>';
@@ -3467,9 +3503,9 @@ document.addEventListener('keydown',function(e){
 function rowMenuItems(i){
   const d=DEPS[i], b=busy(d);
   const why='지금은 '+d.st+' 상태라 실행할 수 없습니다.';
-  function mi(label,fn,dis,cls){
+  function mi(label,fn,dis,cls,tip){
     const bt='<button'+(cls?' class="'+cls+'"':'')+(dis?' disabled':' onclick="event.stopPropagation();'+fn+'"')+'>'+label+'</button>';
-    return dis? disTip(bt, why) : bt;
+    return dis? disTip(bt, tip||why) : bt;
   }
   /* 외부 배포는 콘체르토가 기동·자원을 관리하지 않아 제어 액션을 두지 않는다.
      목록에서 빼는 것이라 라벨도 종료가 아니라 등록 해제다 */
@@ -3477,12 +3513,12 @@ function rowMenuItems(i){
   if(d.st==='생성 실패')
     return mi('설정 변경','openCfg('+i+')', b)
      + mi('다시 시도','startDep('+i+')', b)
-     + '<hr>' + mi('종료','delDep('+i+')', b, 'd');
+     + '<hr>' + mi('종료','delDep('+i+')', termBlocked(d), 'd', termWhy(d));
   return (d.st==='중지됨'? mi('다시 시작','startDep('+i+')',b) : d.st==='오류'? '' : mi('일시중지','pauseDep('+i+')', b||!running(d)))
    /* 상태별로 가능한 액션만 둔다(5.2). 오류는 일시중지가 없고 중지됨은 다시 시작이 재시작을 대신한다 */
    + (d.st==='중지됨'? '' : mi('재시작','restartDep('+i+')', b||!restartable(d)))
    + mi('설정 변경','openCfg('+i+')', b)
-   + '<hr>' + mi('종료','delDep('+i+')', b, 'd')
+   + '<hr>' + mi('종료','delDep('+i+')', termBlocked(d), 'd', termWhy(d))
    + (stalled(d) && canForce()? mi('강제 삭제','forceDel('+i+')', false, 'd') : '');
 }
 
@@ -3516,11 +3552,11 @@ function drawDetail(){
   /* 상세 헤더 액션은 목록 행 메뉴와 같은 집합을 둔다(기획서 `제어` 절).
      같은 대상에 같은 조건인데 자리마다 할 수 있는 것이 다르면 어느 쪽이 맞는지 알 수 없다.
      상태로 막히는 것은 미노출이 아니라 비활성 + 사유다(공통정책 7.10 과 구분) */
-  function dbtn(label, fn, disabled, cls){
+  function dbtn(label, fn, disabled, cls, tip){
     const bt='<button class="btn '+(cls||'ghost')+'"'
       + (disabled ? ' disabled' : ' onclick="'+fn+'"')
       + '>'+label+'</button>';
-    return disabled? disTip(bt, '지금은 '+d.st+' 상태라 실행할 수 없습니다.') : bt;
+    return disabled? disTip(bt, tip||('지금은 '+d.st+' 상태라 실행할 수 없습니다.')) : bt;
   }
   const b = busy(d);
   const acts = !canDeploy() ? ''
@@ -3529,13 +3565,13 @@ function drawDetail(){
     : d.st==='생성 실패'
       ? dbtn('설정 변경','openCfg('+i+')', b)
         + dbtn('다시 시도','startDep('+i+')', b)
-        + dbtn('종료','delDep('+i+')', b, 'danger-line')
+        + dbtn('종료','delDep('+i+')', termBlocked(d), 'danger-line', termWhy(d))
       : (d.st==='중지됨'
           ? dbtn('다시 시작','startDep('+i+')', b)
           : d.st==='오류'? '' : dbtn('일시중지','pauseDep('+i+')', b||!running(d)))
         + (d.st==='중지됨'? '' : dbtn('재시작','restartDep('+i+')', b||!restartable(d)))
         + dbtn('설정 변경','openCfg('+i+')', b)
-        + dbtn('종료','delDep('+i+')', b, 'danger-line')
+        + dbtn('종료','delDep('+i+')', termBlocked(d), 'danger-line', termWhy(d))
         /* v0.40 · 강제 삭제 진입은 외곽선(.btn.danger-line), 최종 실행만 채움(.btn.danger) */
         + (stalled(d) && canForce()? dbtn('강제 삭제','forceDel('+i+')', false, 'danger-line') : '');
 
@@ -3638,6 +3674,16 @@ let TST={q:'', a:'', err:'', ms:0, ti:0, to:0, dim:0, rdy:'', key:'', keyErr:''}
 let TST_REJECT=false;
 /* v0.49 · 검토용: 키의 토큰 사용 한도를 넘어 게이트웨이가 거절한 경우(DEP-L01 5.3 · CNTO-45). 실제 화면에는 없다 */
 let TST_QUOTA=false;
+/* v0.51 · 검토용: 동작 확인 실패 6종(DEP-L01 6장). 다음 보내기 한 번을 고른 실패로 돌려준다. 서버 문장 · 원문 오류는 보이지 않는다(공통정책 6.2 · 7.9). 실제 화면에는 없다 */
+let TST_FAIL='';
+const TST_FAIL_MSG={
+  conn:'배포에 연결할 수 없습니다. 배포 상태를 확인한 뒤 다시 시도해 주세요.',
+  timeout:'배포의 응답 시간이 초과되었습니다. 잠시 후 다시 시도해 주세요.',
+  status:'배포가 요청을 처리하지 못했습니다. 배포 상태를 확인해 주세요.',
+  other:'요청에 실패했습니다. 잠시 후 다시 시도해 주세요.',
+  addr:'운영룸 호출 주소를 확인할 수 없어 동작 확인을 할 수 없습니다. 잠시 후 다시 시도하거나 관리자에게 문의해 주세요.',
+  noep:'등록된 엔드포인트가 없어 동작 확인을 할 수 없습니다.'
+};
 /* 예시 — 무엇을 넣으면 되는지 보여준다. 누르면 입력란에 들어간다 */
 const TSTEX=['안녕하세요','한국의 수도는?','다음 문장을 영어로 번역해 줘: 오늘 날씨가 좋다'];
 /* 동작 확인은 상세 개요 탭에 있다. 목록 render 가 아니라 상세를 다시 그려야 입력 · 응답이 보인다 */
@@ -3667,6 +3713,11 @@ function tstSend(){
   if(TST_QUOTA && d && d.auth){
     TST_QUOTA=false; TST.a=''; TST.err='API Key의 토큰 사용 한도를 넘었습니다. 다음 기간에 다시 시도해 주세요.'; tstRedraw(); return;
   }
+  /* v0.51 · 실패는 응답 자리에 실패 종류별 문구로 보인다(DEP-L01 6장). 외부 배포는 실패 종류와 관계없이 그 밖의 실패 문구다 */
+  if(TST_FAIL && d){
+    const k = d.type==='외부 배포' ? 'other' : TST_FAIL;
+    TST_FAIL=''; TST.a=''; TST.err=TST_FAIL_MSG[k]; tstRedraw(); return;
+  }
   /* 시안이라 정해진 응답을 돌려준다. 실제로는 운영룸 게이트웨이를 거쳐 엔드포인트를 부른다 */
   TST.err=''; TST.a='안녕하세요. 무엇을 도와드릴까요?';
   TST.ms=845; TST.ti=12; TST.to=28;
@@ -3681,6 +3732,16 @@ function demoKeyQuota(){
   const i=DEPS.findIndex(function(x){ return x.type==='자체 배포' && x.st==='정상' && x.auth; });
   TST_QUOTA=true; openDetailAt(i);
   TST.q='안녕하세요'; TST.key='sk-demo-key'; TST.a=''; TST.err=''; drawDetail();
+}
+/* v0.51 · 검토용: 인증을 끈 정상 자체 배포를 열고 다음 보내기 한 번을 고른 실패로 돌려준다 */
+function demoTstFail(k){
+  if(!k) return;
+  const sb=document.querySelector('#demoBar .st'); setState('default', sb);
+  if(!canDeploy()) setRole('editor');
+  const i=DEPS.findIndex(function(x){ return x.type==='자체 배포' && x.st==='정상' && !x.auth; });
+  TST_FAIL=k; openDetailAt(i);
+  TST.q='안녕하세요'; TST.a=''; TST.err=''; drawDetail();
+  const s=document.getElementById('tstFailSel'); if(s) s.value='';
 }
 function demoKeyReject(){
   const sb=document.querySelector('#demoBar .st'); setState('default', sb);
@@ -3919,7 +3980,8 @@ function dMonitor(d){
    + mv('P99 지연 시간','<b>'+(on?(lo?'410':'640'):'-')+'</b>'+(on?'<small> ms</small>':''),'최근 1시간 최대')
    + mv('대기 중인 요청','<b>'+(on?(lo?'0':'3'):'-')+'</b>','실시간'))
    + mv('가속기 코어 사용률','<b>'+(on?(lo?'3.1':'74.2'):'-')+'</b>'+(on?'<small> %</small>':''),'최근 1시간 평균')
-   + mv('메모리 사용량','<b>'+(on?'62.4':'-')+'</b>'+(on?'<small> / '+(d.gpu?parseInt(accVram(d.acc)):0)+' GB</small>':''),'실시간')
+   /* v0.51 · 사용량과 전체를 같은 소수 첫째 자리로 보인다. 전체만 반올림하면 사용량이 전체보다 커 보일 수 있다(DEP-L01 7.6 · CON-1523) */
+   + mv('가속기 메모리','<b>'+(on?'62.4':'-')+'</b>'+(on?'<small> / '+(d.gpu?parseFloat(accVram(d.acc)):0).toFixed(1)+' GB</small>':''),'실시간')
    /* 헬스 카드는 4.0 범위다(v0.35 · 배포 정책 3.4). 점수·구성 지표는 4.1 범위라 안내하지 않는다.
       지표를 받지 못하면 헬스도 판정되지 않는다. 그 자리에 소스 상태 배지와 사유를 둔다 — 값이 왜 - 인지가
       이 카드 한 곳에서 읽힌다(모니터링 정책 5.3) */
@@ -4584,7 +4646,8 @@ function commitCustomKey(i){
   drawWiz();
 }
 function customArgCount(){
-  return WF.customArgs.filter(function(r){ return r.key.trim()!=='' && String(r.val).trim()!=='' && !r.err; }).length;
+  /* v0.51 · 값이 없는 인자는 이름만 넣어도 반영한다(배포 정책 5.3 · DEP-L01 7.3) */
+  return WF.customArgs.filter(function(r){ return r.key.trim()!=='' && !r.err; }).length;
 }
 /* 카테고리와 무관하게 항상 아래에 둔다. 어느 카테고리에도 속하지 않는
    목록 밖 인자라 특정 그룹에 넣을 수 없다 */
@@ -4599,7 +4662,10 @@ function customArgsBlock(){
      + '</div>'
      + (r.err? '<div class="carowerr">'+r.err+'</div>' : '');
   }).join('');
+  /* v0.51 · 입력 규칙이라 자리표시가 아니라 hint 로 상시 보인다(컴포넌트 라이브러리 「툴팁 · hint · 알림 박스 구분」 · DEP-L01 7.3).
+     위 목록의 「비워 두면 넣지 않습니다」와 반대로 읽히지 않게 직접 입력에만 단다 */
   return '<div class="customargs">'+rows
+   + '<div class="hint" style="margin:0 4px 8px">값이 없는 인자는 값을 비우고 이름만 넣습니다.</div>'
    + '<button class="chipbtn" onclick="addCustomArg()">＋ 엔진 인자 추가</button>'
    + '</div>';
 }
@@ -5682,7 +5748,7 @@ function paneReview(){
       return a.t!=='lock' && String(WF.args[a.k]||'').trim()!=='';
     });
     const cus = WF.customArgs.filter(function(r){
-      return r.key.trim()!=='' && String(r.val).trim()!=='' && !r.err;
+      return r.key.trim()!=='' && !r.err;
     });
     if(!set.length && !cus.length) return '';
     return '<div class="rvadv"><span class="rvak">고급 설정 '+(set.length+cus.length)+'건</span>'
@@ -5692,7 +5758,7 @@ function paneReview(){
             + (WF.args[a.k]==='true' ? '' : '<em>'+WF.args[a.k]+'</em>')+'</span>';
          }).join('')
      +   cus.map(function(r){
-           return '<span class="rvarg"><code>'+r.key+'</code><em>'+r.val+'</em></span>';
+           return '<span class="rvarg"><code>'+r.key+'</code>'+(String(r.val).trim()? '<em>'+r.val+'</em>' : '')+'</span>';
          }).join('')
      + '</span></div>';
   }
@@ -5798,6 +5864,15 @@ function wRefreshFoot(){
 /* v0.41 · 고른 뒤 캐시가 지워져 거절된 경우(400 SERVING_MODEL_NOT_LOCALLY_CACHED). 페이지와 입력값을 유지하고 모델 목록을 다시 불러온다(DEP-L01 5.3).
    검토용 분기다. 다시 불러온 목록에서 고른 모델이 미캐싱으로 바뀐다 */
 let DEP_REJ=false;
+/* v0.51 · 검토용: Furiosa-LLM 모델에 맞는 엔진 버전이 없어 서버가 거절한 경우(DEP-L01 5.3 · 배포 정책 2.3).
+   누른 뒤 서버 확인으로만 알 수 있어 차단 안내 모달로 원인과 조치를 알린다(공통정책 7.10 · 컴포넌트 라이브러리 「차단 안내 모달」). 페이지와 입력값은 그대로다 */
+let DEP_REJ_ENG=false;
+function demoDeployRejEng(){
+  if(!canDeploy()) setRole('editor');
+  DEP_REJ_ENG=true;
+  if(typeof goDemo==='function') goDemo('new');
+  toast('ok','검토용: 마지막 단계에서 배포를 누르면 엔진 버전 없음으로 거절됩니다.');
+}
 function demoDeployRej(){
   if(!canDeploy()) setRole('editor');
   DEP_REJ=true;
@@ -5836,6 +5911,11 @@ function demoMpsCfg(){
   openDetailAt(i); openCfg(i);
 }
 function submitWiz(){
+  if(DEP_REJ_ENG){
+    DEP_REJ_ENG=false;
+    openConfirm('배포할 수 없습니다','이 모델에 맞는 엔진 버전이 설치되어 있지 않습니다. 관리자에게 엔진 설치를 요청해 주세요.', null,'','확인');
+    return;
+  }
   if(DEP_REJ){
     DEP_REJ=false;
     toast('cr','노드에 캐싱되지 않은 모델은 배포할 수 없습니다. 모델 화면에서 노드 캐싱을 먼저 해 주세요.');
