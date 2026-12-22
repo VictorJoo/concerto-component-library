@@ -1,6 +1,12 @@
 <!--
-  콘체르토 매니저 — 모델 화면 목업 v0.46 (2026-12-02)
+  콘체르토 매니저 — 모델 화면 목업 v0.47 (2026-12-22)
   색·컴포넌트 규격의 정본은 컴포넌트 라이브러리다. 이 파일에서 새 값을 만들지 않는다.
+
+  ── v0.47 (2026-12-22) ──
+  · MODEL-L01 v0.47 · 모델 정책 v0.39 와 같은 버전이다(CNTO-60).
+  · 노드 캐싱 요청 거절은 모달 상단 알림 박스에 제목 `노드 캐싱을 요청하지 못했습니다.` 와 사유(원인 + 조치)를 함께 보인다.
+    사유에서 결과 문장을 되풀이하지 않는다(MODEL-L01 5.2 · 컴포넌트 라이브러리 알림 박스).
+  · 데모 바 캐싱 분기에 `거절 — 이미지 정보 없음` 을 더했다. 사유 `이미지 정보가 아직 기록되지 않았습니다. 저장소 동기화를 실행한 뒤 다시 시도해 주세요.`(모델 정책 4.1).
 
   ── v0.46 (2026-12-02) ──
   · MODEL-L01 v0.46 · 모델 정책 v0.38 과 같은 버전이다.
@@ -170,7 +176,7 @@
     - 삭제 범위(전 노드인지)와 삭제가 진행되는 동안의 상태 표기는 확인 전이다. 목업은 진행 동안 상태를 바꾸지 않고
       메뉴를 비활성 + 사유로 두며, 끝나면 미캐싱 · 캐싱 노드 0 으로 둔다(검토용 가정).
   · 서버 응답이 필요한 캐싱 거절 문구 3건(이미지 정보 확인 불가 · 노드 그룹 확인 불가 · 노드 정보 조회 실패)과
-    중복 요청 안내는 목업에서 재현하지 않는다(MODEL-L01 5.3).
+    중복 요청 안내는 목업에서 재현하지 않는다(MODEL-L01 5.2). v0.47 에서 이미지 정보 확인 불가는 데모로 더했다.
 
   ── v0.34 (2026-10-13 · 원천 가중치 상태 칸 통합) ──
   · 원천 가중치의 등록 상태 · 빌드 상태 두 열을 `상태` 한 열로 합쳤다(모델 정책 3.6 · 기획서 5.1 · 7.2 · 7.3 · 7.4).
@@ -1460,7 +1466,8 @@ td.regcell .prog{min-width:220px}
     <button class="cj" onclick="setCacheRej(true,this)">거절 — 저장소에 없음</button>
     <button class="cj" onclick="setCacheRej('stop',this)">거절 — 그룹 노드 모두 중지</button>
     <button class="cj" onclick="setCacheRej('part',this)">일부 노드 중지</button>
-    <button class="cj" onclick="setCacheRej('disk',this)">거절 — 디스크 부족</button></span>
+    <button class="cj" onclick="setCacheRej('disk',this)">거절 — 디스크 부족</button>
+    <button class="cj" onclick="setCacheRej('img',this)">거절 — 이미지 정보 없음</button></span>
   <!-- 검토용: 다시 시도 요청 거절 분기. 실제 화면에는 없다 -->
   <!-- 검토용(v0.40): 노드 그룹 하나에 GPU 노드와 NPU 노드가 섞인 경우. 실제 화면에는 없다. 켠 뒤 gpt-oss-120b-furiosa 의 노드 캐싱을 연다 -->
   <span class="dgrp"><span class="demo-label">노드 그룹 계열 혼재:</span>
@@ -3713,21 +3720,23 @@ function cacheValid(){
   const e=document.getElementById('cNodeErr'); if(e && document.querySelectorAll('#mdCache input:checked').length) e.style.display='none';
 }
 function selAllNodes(){document.querySelectorAll('#mdCache input:not(:disabled)').forEach(c=>c.checked=true);cacheValid();}
+function cacheRejBox(msg){ return '<div class="alertbox crit"><svg class="aic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg><div class="atx"><b>노드 캐싱을 요청하지 못했습니다.</b>'+msg+'</div></div>'; }
 function submitCache(){
   if(!document.querySelectorAll('#mdCache input:checked').length){
     document.getElementById('cNodeErr').style.display='block';
     const f=document.querySelector('#mdCache input[type=checkbox]:not(:disabled)'); if(f) f.focus();
     return;
   }
-  /* 화면을 연 뒤 저장소 동기화로 이미지가 없어진 경우 — 모달을 닫지 않고 위에 사유를 둔다(MODEL-L01 5.3). 검토용 분기다 */
+  /* 화면을 연 뒤 저장소 동기화로 이미지가 없어진 경우 — 모달을 닫지 않고 위에 사유를 둔다(MODEL-L01 5.2). 검토용 분기다 */
   /* v0.43 · 인프라 자원에서 노드를 중지했거나 노드 디스크가 모자라면 요청이 거절된다. 모달을 닫지 않고 선택을 둔 채 위에 사유를 둔다(MODEL-L01 5.2 · 모델 정책 4.1). 검토용 분기다 */
-  if(cacheRej==='stop' || cacheRej==='disk'){
-    const msg = cacheRej==='stop' ? '노드가 모두 중지 · 점검인 노드 그룹에는 캐싱할 수 없습니다. 다른 노드 그룹을 골라 주세요.' : '노드의 디스크 여유가 부족해 캐싱할 수 없습니다. 관리자에게 문의해 주세요.';
-    document.getElementById('cReqErr').innerHTML='<div class="alertbox crit"><svg class="aic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg><div class="atx">'+msg+'</div></div>';
+  /* v0.47 · 거절은 모두 제목 「노드 캐싱을 요청하지 못했습니다.」 + 사유(원인 + 조치)로 보인다(MODEL-L01 5.2) */
+  if(cacheRej==='stop' || cacheRej==='disk' || cacheRej==='img'){
+    const msg = cacheRej==='stop' ? '노드가 모두 중지 · 점검인 노드 그룹에는 캐싱할 수 없습니다. 다른 노드 그룹을 골라 주세요.' : cacheRej==='disk' ? '노드의 디스크 여유가 부족해 캐싱할 수 없습니다. 관리자에게 문의해 주세요.' : '이미지 정보가 아직 기록되지 않았습니다. 저장소 동기화를 실행한 뒤 다시 시도해 주세요.';
+    document.getElementById('cReqErr').innerHTML=cacheRejBox(msg);
     return;
   }
   if(cacheRej){
-    document.getElementById('cReqErr').innerHTML='<div class="alertbox crit"><svg class="aic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg><div class="atx">저장소에 없는 이미지라 캐싱할 수 없습니다.</div></div>';
+    document.getElementById('cReqErr').innerHTML=cacheRejBox('저장소에 없는 이미지라 캐싱할 수 없습니다.');
     const t=IMG.find(x=>x.n===cTarget && (!cTargetV || x.v===cTargetV)); if(t){ t.sync='저장소에 없음'; refresh(); }
     return;
   }
