@@ -1,8 +1,15 @@
 <!--
-  콘체르토 매니저 · 배포 화면 목업 v0.51 (2026-12-21)
+  콘체르토 매니저 · 배포 화면 목업 v0.52 (2026-12-23)
   색·컴포넌트 규격은 워크스페이스 목업 v0.33 를 그대로 따른다. 이 파일에서 토큰을 새로 만들지 않는다.
 
   ── 변경 ────────────────────────────────────────
+  ── v0.52 (2026-12-23) ──
+  · DEP-L01 v0.52 와 같은 버전이다.
+  · 모델 화면에서 [배포]로 들어오면(model_id) 그 버전을 01 모델에 선택한 채 연다. 사용자가 고른 것과 같게 처리해
+    02 자원부터 그 모델 기준(가속기 계열 · 배포 조건)으로 이어진다. 고를 수 없는 버전(미캐싱 · 캐싱 중 · 캐싱 실패)이면
+    선택하지 않고 빈 상태로 열며 사유는 기존 선택칸 아래 안내를 쓴다(DEP-L01 3장 · 7.3 · CNTO-65).
+    데모 바 `모델 화면에서 진입` 으로 본다. 모델 화면 이동은 목업이 흉내 내지 않아 이 데모로 대신한다.
+  · 01 모델을 바꿔도 검수 요약의 버전이 처음 값으로 남던 것을 고른 모델의 버전으로 맞췄다.
   ── v0.51 (2026-12-21) ──
   · DEP-L01 v0.51 · 배포 정책 v0.41 과 같은 버전이다.
   · 생성 중 배포에도 종료를 연다. 설정 변경을 반영하는 중이면 종료를 비활성으로 두고 사유 `설정을 반영하는 중에는 종료할 수 없습니다.`(배포 정책 2.7 · 3.2 · DEP-L01 5.3).
@@ -2586,6 +2593,14 @@ body.panel-on .cardgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
   <button class="vw" onclick="goDemo('detail',this)">상세</button>
   <button class="vw" onclick="goDemo('new',this)">생성</button>
   <button class="vw" onclick="goDemo('imp',this)">가져오기</button>
+  <!-- v0.52 · 검토용 처리. 모델 화면 [배포] 진입(model_id)을 대신한다. 실제 화면에는 없다 -->
+  <span class="demo-label" style="margin-left:12px;">모델 화면에서 진입:</span>
+  <select id="fromModelSel" onchange="if(this.value){demoFromModel(this.value);} this.value='';">
+    <option value="">고르기</option>
+    <option value="gpt-oss-20b">gpt-oss-20b(latest) · 캐싱됨</option>
+    <option value="furiosa-qwen3-32b-fp8">furiosa-qwen3-32b-fp8(latest) · 캐싱됨 · 배포 조건</option>
+    <option value="gemma-4-12b-it">gemma-4-12b-it(1.0.0) · 미캐싱</option>
+  </select>
   <span class="demo-label" style="margin-left:12px;">데이터:</span>
   <button class="st on" onclick="setState('default',this)">기본</button>
   <button class="st" onclick="setState('empty',this)">빈 상태</button>
@@ -4968,7 +4983,10 @@ function wQuit(){
 }
 
 function wSet(k,v){
-  if(k==='ng') WF.ngNote=false; WF[k]=v; if(k==='model'||k==='acc'||k==='share') wApplyReq();
+  if(k==='ng') WF.ngNote=false; WF[k]=v;
+  /* v0.52 · 모델을 바꾸면 버전도 그 모델 것으로 둔다. 검수 요약이 처음 값으로 남던 것을 맞춤 */
+  if(k==='model'){ const mv=MODELS.find(function(x){ return x.n===v; }); WF.mver = mv? mv.v : ''; }
+  if(k==='model'||k==='acc'||k==='share') wApplyReq();
   rtAdjust(WF, WF.topo==='pd'?'pd':'single', !!WF.acc && accOf(WF.acc).kind==='npu'); drawWiz(); }
 function wSetQuiet(k,v){ WF[k]=v; wRefreshFoot(); }
 function wBlur(k){ wShown[k]=true; drawWiz(); }
@@ -6011,6 +6029,16 @@ function syncView(){
 }
 function vwBtn(ix){ document.querySelectorAll('#demoBar .vw').forEach(function(b,i){ b.classList.toggle('on', i===ix); }); }
 function goList(btn){ wsBack=null; view='list'; cur=null; syncView(); render(); if(btn) vwBtn(0); }
+/* v0.52 · 모델 화면에서 [배포]로 들어온 경우(model_id). 그 버전을 01 모델에 선택한 채 연다.
+   사용자가 고른 것과 같게 wSet 으로 넣어 02 자원부터 그 모델 기준으로 이어진다.
+   고를 수 없는 버전이면 선택하지 않고 빈 상태로 연다. 사유는 선택칸 아래 기존 안내를 쓴다(DEP-L01 3장 · 7.3 · CNTO-65) */
+function demoFromModel(n){
+  if(!canDeploy()){ toast('cr','배포 생성 권한이 없습니다.'); return; }
+  openWiz();
+  const m=MODELS.find(function(x){ return x.n===n; });
+  if(m && !cacheWhy(m)) wSet('model', m.n);
+  else { WF.model=''; WF.mver=''; drawWiz(); }
+}
 function goDemo(kind,btn){
   if(kind==='detail'){ openDetailAt(0); }
   else if(kind==='new'){ if(!canDeploy()){ toast('cr','배포 생성 권한이 없습니다.'); vwBtn(0); return; } openWiz(); }
