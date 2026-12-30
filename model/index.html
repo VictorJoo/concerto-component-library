@@ -1,6 +1,14 @@
 <!--
-  콘체르토 매니저 — 모델 화면 목업 v0.47 (2026-12-22)
+  콘체르토 매니저 — 모델 화면 목업 v0.48 (2026-12-23)
   색·컴포넌트 규격의 정본은 컴포넌트 라이브러리다. 이 파일에서 새 값을 만들지 않는다.
+
+  ── v0.48 (2026-12-23) ──
+  · MODEL-L01 v0.48 · 모델 정책 v0.40 과 같은 버전이다(CNTO-33).
+  · 12-29 추가 반영(같은 v0.48 — CNTO-106). 상세 패널 기본 정보와 버전 상세의 설명에 고정 문구 대신 입력한 설명을 보인다.
+    비었으면 `-`(MODEL-L01 7.3 · 공통정책 1.7). 기본 정보 수정의 설명 칸도 입력한 값으로 채운다.
+    설명이 있는 샘플은 gpt-oss-20b 하나다(검토용 문장). 나머지는 `-` 로 보인다.
+  · 콘체르토에서 캐싱을 요청하지 않고 만들어진 캐시의 캐싱 작업 행은 시작일시 · 종료일시를 `-` 로 보인다(모델 정책 4.4 · MODEL-L01 7.4).
+    샘플 gpt-oss-120b 작업 이력의 둘째 행이다. 시작일시 칸도 값이 없으면 `-` 로 그린다.
 
   ── v0.47 (2026-12-22) ──
   · MODEL-L01 v0.47 · 모델 정책 v0.39 와 같은 버전이다(CNTO-60).
@@ -1591,7 +1599,7 @@ const IMG=[
   arch:{p:'-',c:'-',q:'적용 안 함',d:'-'},infra:{v:'-',r:'아니요',g:'Furiosa RNGD'},store:'model-registry/gpt-oss-120b-furiosa:v1.0.0',mode:'단일',prof:0,deps:[],
   /* RNGD 4장으로 컴파일한 아티팩트다. 배포 목업과 같은 값(모델 정책 2.9) */
   dreq:{src:'모델 파일',gpu:{v:4},ctx:{v:65536},note:{v:'RNGD 4장 기준으로 컴파일한 모델입니다.'}}},
- {n:'gpt-oss-20b',v:'latest',ready:'캐싱됨',cn:3,use:'미사용',scope:'전역',ws:'-',tags:['경량'],by:'관리자(admin)',at:'2026-04-15 11:16:40',eng:'vLLM',base:'Custom Build',src:'gpt-oss-20b:1.0.0',
+ {n:'gpt-oss-20b',v:'latest',desc:'사내 문서 요약 · 질의응답용 경량 모델입니다.',ready:'캐싱됨',cn:3,use:'미사용',scope:'전역',ws:'-',tags:['경량'],by:'관리자(admin)',at:'2026-04-15 11:16:40',eng:'vLLM',base:'Custom Build',src:'gpt-oss-20b:1.0.0',
   arch:{p:'20B',c:'131,072',q:'적용 안 함',d:'BF16'},infra:{v:'48',r:'아니요',g:'제한 없음'},store:'model-registry/gpt-oss-20b:latest',mode:'단일',prof:0,deps:[]},
  {n:'k-exaone-236b-a23b-nvfp4a16',v:'1.0.0',ready:'미캐싱',cn:0,use:'미사용',scope:'전역',ws:'-',by:'관리자(admin)',at:'2026-07-02 14:20:00',eng:'vLLM',base:'Official Base',
   arch:{p:'236B',c:'-',q:'NVFP4',d:'-'},infra:{v:'320',r:'예',g:'NVIDIA-H200'},store:'model-registry/k-exaone-236b-a23b-nvfp4a16:v1.0.0',mode:'프리필·디코드 분리',prof:0,deps:[]},
@@ -1691,7 +1699,9 @@ const JOBS={
    J('캐싱','latest','2026-06-18 15:40:10','2026-06-18 15:47:02','완료','','',1),
    J('캐싱','latest','2026-10-12 09:10:44','','진행 중','','',2)],
  'A:gpt-oss-120b':[
-   J('캐싱','latest','2026-06-10 09:50:00','2026-06-10 10:02:13','완료','','',3)],
+   J('캐싱','latest','2026-06-10 09:50:00','2026-06-10 10:02:13','완료','','',3),
+   /* v0.48 · 콘체르토에서 요청하지 않고 만들어진 캐시(모델 정책 4.4). 시작일시 · 종료일시가 없다. 검토용 데이터다 */
+   J('캐싱','latest','','','완료','','',1)],
  'A:gemma-4-31b-it-fp8-block':[
    J('캐싱','1.0.0','2026-06-05 17:30:00','2026-06-05 17:41:27','완료','','',3)],
  'A:qwen3-6-35b-a3b-fp8':[
@@ -2386,8 +2396,9 @@ function openPanel(i){
   let h='';
   /* ① 기본 정보 — 식별·귀속 */
   h+=sec('기본 정보',
-      '<div class="desc">'+(isA?'서빙 엔진 드라이버가 결합된 배포용 컨테이너 이미지입니다.':'저장소에서 가져와 등록한 원천 가중치입니다. 배포하려면 이미지 빌드가 필요합니다.')+'</div>'
-    + '<dl class="dl">'
+      '<dl class="dl">'
+    /* v0.48 · 12-29 · 설명은 입력한 값을 그대로 보인다. 고정 문구를 두지 않고, 비었으면 - (MODEL-L01 7.3 · 공통정책 1.7 · CNTO-106) */
+    + '<dt>설명</dt><dd>'+dv(m.desc)+'</dd>'
     + '<dt>버전</dt><dd>'+m.v+'</dd>'
     + '<dt>표시 범위</dt><dd>'+(m.scope==='전역'?'전역':'워크스페이스 전용')+'</dd>'
     + '<dt>워크스페이스</dt><dd>'+dv(m.ws)+'</dd>'
@@ -2736,7 +2747,7 @@ function jobTab(m, isA, jobs){
          + '<td>'+j.v+'</td>'
          /* 대상 노드는 캐싱 행만. 넘치면 말줄임 + 호버 전체(공통정책 1.2). 그 외 `-` */
          + (function(){ const ns=jobNodes(j); return '<td>'+(ns? '<span class="usecell" style="max-width:200px" title="'+ns.join(', ')+'">'+ns.join(', ')+'</span>' : '<span class="dash">-</span>')+'</td>'; })()
-         + '<td>'+j.st+'</td><td>'+dv(j.et)+'</td>'
+         + '<td>'+dv(j.st)+'</td><td>'+dv(j.et)+'</td>'
          /* 장문은 말줄임(공통정책 1.2). 전체는 실패 사유 모달에서 본다 */
          + '<td>'+(j.why? '<span class="usecell" style="max-width:240px">'+j.why+'</span>' : '<span class="dash">-</span>')+'</td>'
          /* 경로·출처는 등록 작업의 소스 경로만. 빌드·캐싱은 `-`. 목록의 같은 이름 열과 같은 처리(1.2) */
@@ -3087,7 +3098,7 @@ function drawVerDt(){
     + '<dt>버전</dt><dd>'+v.v+'</dd>'
     + '<dt>변경 사유</dt><dd>'+dv(v.reason)+'</dd>'
     /* 설명은 모델 속성이라 버전마다 따로 두지 않는다. 고치는 곳은 기본 정보 수정이다 */
-    + '<dt>설명</dt><dd>'+(isA?'서빙 엔진 드라이버가 결합된 배포용 컨테이너 이미지입니다.':'저장소에서 가져와 등록한 원천 가중치입니다. 배포하려면 이미지 빌드가 필요합니다.')+'</dd>'
+    + '<dt>설명</dt><dd>'+dv((dCur&&dCur.m&&dCur.m.desc)||'')+'</dd>'
     /* 이미지 버전은 원본 가중치로 가는 링크를 둔다. 학습 이력은 그 가중치 버전에서 본다(모델 정책 3.7) */
     + (isA && v.base==='Custom Build'? '<dt>원본 가중치</dt><dd>'+srcRef(v.src)+'</dd>' : '')
     + '<dt>등록자</dt><dd>'+userRef(v.by)+'</dd>'
@@ -3273,7 +3284,7 @@ function openEdit(){
   }
   document.getElementById('eName').value = m.n;
   document.getElementById('eVer').value = m.v;
-  document.getElementById('eDesc').value = isA?'서빙 엔진 드라이버가 결합된 배포용 컨테이너 이미지입니다.':'저장소에서 가져와 등록한 원천 가중치입니다.';
+  document.getElementById('eDesc').value = m.desc||'';
   document.getElementById('eEngWrap').style.display = isA?'':'none';
   /* 모델에 지정된 엔진을 채운다. 배포는 이 엔진을 쓴다(배포 정책 2.3) */
   if(m.eng) document.getElementById('eEng').value = m.eng;
