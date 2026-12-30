@@ -1,7 +1,18 @@
 <!--
-  콘체르토 매니저 — 모니터링 목업 v0.38 (2026-11-17)
+  콘체르토 매니저 — 모니터링 목업 v0.39 (2026-12-24)
   색·컴포넌트 규격의 정본은 컴포넌트 라이브러리다. 이 파일에서 새 값을 만들지 않는다 —
   필요하면 라이브러리에 먼저 올리고 이력을 남긴 뒤 가져다 쓴다.
+
+  ── v0.39 (2026-12-24) ──
+  · MON-L01 v0.39 와 같은 버전이다(CON-1578 · CON-1577).
+  · 12-29 추가 반영(같은 v0.39 — CON-1580). NPU(Furiosa LLM) 배포의 KV 캐시 사용률.
+    정상 NPU 샘플 furiosa-qwen3-32b-chat(test-npu)을 더했다. KV 캐시 사용률 93%여도 건전성 판정 · 처리 용량 포화에 쓰지 않아 사유가 없고 안정이다(정책 5.2).
+    서빙 엔진 카드 KV 캐시 사용률 도움말 끝과 인프라 차트 범례 줄 끝에 `요청이 끝나도 남겨 둔 캐시를 포함해 표시합니다.` 를 더한다(정책 5.1). NPU 배포에만 붙는다.
+    npu-svr-02 NPU-0 의 점유 배포를 이 샘플로 옮겼다. 시스템 기본 규칙 KV 캐시 사용률 초과는 vLLM 배포에만 건다는 주석으로 고쳤다(정책 6.4). 화면 값은 그대로다.
+  · MIG 부모 GPU 행 가속기 칸에 부모 장치 ID 를 더했다. 나누지 않은 GPU 행처럼 모델 이름 옆 보조 글자다(모니터링 정책 4.3 · MON-L01 7.1 · CON-1577). gpu-svr-05 #3 에서 본다.
+  · 알림 규칙 삭제 확인 알럿에서 규칙명 입력을 뺐다. 규칙은 다시 만들 수 있어 입력 없이 [삭제]로 실행한다(공통정책 7.5 · MON-L01 5.2).
+  · 알림 규칙 폼 메트릭 목록에서 VRAM 사용률 · 사용량을 뺐다. 이미 만든 `VRAM 사용률 높음` 규칙은 그대로 보인다(모니터링 정책 6.4 · MON-L01 8장 · CON-1583).
+  · MPS 배포 셋의 VRAM 할당량을 배포 몫으로 나눴다(메모리 지분 40 · 30 · 20%). 다른 인프라 값은 공유 가속기 전체 값 그대로다(모니터링 정책 5.1 · CON-1583).
 
   ── v0.38 추가(2026-11-17, MON-L01 v0.38 · 모니터링 정책 v0.29 · 알림 정책 v0.23) ──
   · 가속기 코어 사용률 · NPU 사용률 · GPU 열·전력 제한 시간 비율에서 건전성 반영 배지를 뺐다. 규칙은 알림만 보낸다(정책 5.2 · CON-1344).
@@ -2988,7 +2999,8 @@ const NODES=[
   {n:'npu-svr-02', ip:'10.10.20.22', kind:'npu', st:'정상', since:'2026-09-28 10:12',
    cpu:{use:22,cap:64}, mem:{use:141,cap:512},
    slots:[
-     {no:1, dev:'Furiosa RNGD-S', id:'NPU-0', st:'사용 중', core:62, vram:{use:31.4,cap:48}, temp:54, pw:118, by:['furiosa-qwen3-32b-npu']},
+     /* v0.39 · 12-29 · 점유 배포를 정상 NPU 샘플(furiosa-qwen3-32b-chat)로 옮겼다. 오류 배포는 응답하지 않아 코어를 쓰지 않는다 */
+     {no:1, dev:'Furiosa RNGD-S', id:'NPU-0', st:'사용 중', core:62, vram:{use:31.4,cap:48}, temp:54, pw:118, by:['furiosa-qwen3-32b-chat']},
      {no:2, dev:'Furiosa RNGD-S', id:'NPU-1', st:'유휴', core:0, vram:{use:0.2,cap:48}, temp:31, pw:22, by:[]},
      {no:3, dev:'Furiosa RNGD-S', id:'NPU-2', st:'유휴', core:0, vram:{use:0.2,cap:48}, temp:30, pw:21, by:[]},
      {no:4, dev:'Furiosa RNGD-S', id:'NPU-3', st:'확인 불가', core:null, vram:{use:null,cap:48}, temp:null, pw:null, by:null},
@@ -3052,7 +3064,7 @@ NODES.push(
    migOf 는 부모 번호다. 슬롯 번호는 `{부모 번호}-{순번}` 이다.
    인스턴스 단위로 오지 않는 연산 코어 사용률 · 온도 · 전력은 표에서 칸을 비운다. Xid 도 MIG 는 4.1 범위라 비운다.
    분할 크기 이름은 화면에 쓰지 않는다(용어집 6장). 값은 검토용이다 */
-const MIGP={'gpu-svr-05':{3:{dev:'NVIDIA-H200', n:3, vram:140, temp:61, pw:286}}};
+const MIGP={'gpu-svr-05':{3:{dev:'NVIDIA-H200', id:'GPU-2', n:3, vram:140, temp:61, pw:286}}}; /* v0.39 · id = 부모 장치 ID(CON-1577) */
 (function(){
   const nd=NODES.find(function(x){ return x.n==='gpu-svr-05'; });
   const i=nd.slots.findIndex(function(x){ return x.no===3; });
@@ -3233,7 +3245,10 @@ const DEPS=[
   /* MIG 인스턴스에 올라간 배포. 인프라 계층 가속기 지표가 부모 GPU 전체 값이다(모니터링 정책 5.1 · REQ-MON-052). 검토용 값이다 */
   {n:'llama-3-8b-mig',         ws:'ai-service-team', st:'정상', mig:true},
   {n:'gemma-4-12b-it-idle',    ws:'ml-research',     st:'유휴'},
-  {n:'furiosa-qwen3-32b-npu',  ws:'test-npu',        st:'오류'},
+  {n:'furiosa-qwen3-32b-npu',  ws:'test-npu',        st:'오류', npu:true},
+  /* v0.39 · 12-29 · 정상인 NPU(Furiosa LLM) 배포. KV 캐시 사용률이 남겨 둔 캐시까지 세어 높게 남아도 건전성 판정 · 처리 용량 포화에 쓰지 않아 안정이다.
+     서빙 엔진 카드 KV 캐시 사용률 도움말과 인프라 차트 범례에 안내 한 문장을 더한다(모니터링 정책 5.1 · 5.2 · CON-1580). 값은 검토용이다 */
+  {n:'furiosa-qwen3-32b-chat', ws:'test-npu',        st:'정상', npu:true},
   /* 지표 · 추적 수집을 사용하지 않고 만든 배포. Grafana 열기가 비활성이다(모니터링 정책 5.4). 배포 목업의 같은 이름 샘플도 수집을 쓰지 않는다 */
   {n:'solar-open-100b-paused',  ws:'ml-research',     st:'중지됨', obs:false},
   /* v0.34 · 가속기 공유가 MPS 인 배포 셋. gpu-svr-01 슬롯 5 를 함께 점유한다. 인프라 계층 가속기 지표가 공유 가속기 전체 값이다(모니터링 정책 5.1). 검토용 값이다 */
@@ -3303,6 +3318,14 @@ const DEPM={
     items:[null,null,null,null,null],
     eng:[null,null,null,null], infra:[null,null,null,null,null]
   },
+  /* v0.39 · 12-29 · NPU 배포는 VRAM 실사용률을 KV 기준으로 그린다(정책 5.1). KV 캐시 사용률 93%는 판정에 쓰지 않아 사유가 없다(정책 5.2) */
+  'furiosa-qwen3-32b-chat': {
+    vbasis:'kv',
+    score:82, label:'안정', why:'', todo:'',
+    items:['2','93','62','38','0'],
+    gw:['31','1,120','0.1','111,600','402.7M<small><br>입력 287.6M · 출력 115.1M</small>'],
+    eng:['1,120','58','16','93'], infra:['1','62','48','54','118']
+  },
   'furiosa-qwen3-32b-npu': {
     score:null, label:'위험',
     why:'엔드포인트가 응답하지 않아 지표를 수집하지 못하고 있습니다.',
@@ -3317,24 +3340,24 @@ const DEPM={
     items:[null,null,null,null,null],
     eng:[null,null,null,null], infra:[null,null,null,null,null]
   },
-  /* v0.34 · MPS 배포 셋. 인프라 값은 공유 가속기(gpu-svr-01 슬롯 5) 전체 값이라 셋이 같다(모니터링 정책 5.1). VRAM 할당량 칸도 공유 가속기 값이다. 지표는 검토용이다 */
+  /* v0.34 · MPS 배포 셋. 인프라 값은 공유 가속기(gpu-svr-01 슬롯 5) 전체 값이라 셋이 같다(모니터링 정책 5.1). VRAM 할당량은 예외로 배포 몫이라 셋이 다르다(메모리 지분 40 · 30 · 20%, v0.39 · CON-1583). 지표는 검토용이다 */
   'gpt-oss-20b-mps-chat': {
     score:84, label:'안정', why:'', todo:'',
     items:['6','68','52','34','0'],
     gw:['42','1,860','0.2','151,200','1.12B<small><br>입력 0.80B · 출력 0.32B</small>'],
-    eng:['1,860','48','14','41'], infra:['1','68','96.3','63','318']
+    eng:['1,860','48','14','41'], infra:['1','68','38.5','63','318']
   },
   'gpt-oss-20b-mps-search': {
     score:88, label:'안정', why:'', todo:'',
     items:['3','68','47','30','0'],
     gw:['18','920','0.1','64,800','556.4M<small><br>입력 397.1M · 출력 159.3M</small>'],
-    eng:['920','44','12','33'], infra:['1','68','96.3','63','318']
+    eng:['920','44','12','33'], infra:['1','68','28.9','63','318']
   },
   'gpt-oss-20b-mps-tagging': {
     score:90, label:'안정', why:'', todo:'',
     items:['2','68','45','28','0'],
     gw:['9','410','0.0','32,400','248.0M<small><br>입력 176.9M · 출력 71.1M</small>'],
-    eng:['410','40','11','27'], infra:['1','68','96.3','63','318']
+    eng:['410','40','11','27'], infra:['1','68','19.3','63','318']
   }
 };
 function dm(){ return DEPM[dep] || DEPM['llama-3-2-1b-prod']; }
@@ -3543,7 +3566,7 @@ let RULES=[
    ws:'공용 워크스페이스', scope:'전체', ch:[], by:'성유진(yj.seong)', at:'2026-10-20 16:40:02', fires:[]},
   /* 시스템 기본 규칙의 원본. 공용 워크스페이스에 속한 전역 규칙이고 최고 관리자만 고친다(모니터링 정책 6.1 · 6.4). 시스템이 만들어 등록자가 없다.
      gid 는 원본과 복제본을 잇는 검토용 키다. 연결된 복제본(linked)은 원본의 임계값 · 연산자 · 심각도 · 채널을 따른다(정책 6.4).
-     첫 규칙은 KV 캐시 사용률(1분 평균) 90% 초과 주의다. 서빙 엔진 · 가속기 계열(GPU · NPU) 구분 없이 같은 항목으로 평가한다(정책 6.4).
+     첫 규칙은 KV 캐시 사용률(1분 평균) 90% 초과 주의다. v0.39 · 12-29 · GPU 서빙 엔진(vLLM) 배포에만 걸고 NPU(Furiosa LLM) 배포에는 걸지 않는다(정책 6.4 · CON-1580).
      엔진별 VRAM 기본 규칙은 두지 않는다. 기본 규칙은 5종이다(v0.37 GPU Xid 오류 추가) */
   {n:'KV 캐시 사용률 초과', metric:'kv_cache_usage_1m', op:'초과', th:90, dur:1, sev:'주의',
    ws:'공용 워크스페이스', scope:'전체', ch:[], by:null, at:'2026-09-01 09:00:00', fires:[], gid:'g1'},
@@ -3560,7 +3583,7 @@ let RULES=[
   /* ai-service-team 의 복제본. `첫 토큰 지연 증가` · `가속기 온도 주의` 는 연결되어 있다. `가속기 온도 오류` 복제본은 지웠다 —
      사용자 규칙 `가속기 온도 이상` 이 같은 범위 · 메트릭 · 심각도라 함께 둘 수 없다(정책 6.3 중복). 지운 복제본의 지표는 전역 규칙으로 판정한다(정책 6.4).
      `KV 캐시 사용률 초과` 복제본은 연결된 상태다. 같은 범위의 사용자 규칙 `KV 캐시 포화`(주의)는 직접 중지라 기본 규칙을 끄지 않는다(정책 6.4).
-     `VRAM 사용률 높음` 은 사용자가 직접 만든 규칙이다. VRAM 사용률은 기본 규칙이 아니라 카탈로그에 남은 항목이다(정책 6.4).
+     `VRAM 사용률 높음` 은 사용자가 직접 만든 규칙이다. VRAM 사용률은 v0.39 부터 카탈로그에서 고를 수 없지만 이미 만든 규칙은 그대로 동작한다(정책 6.4 · CON-1583).
      꺼진 기본 규칙 샘플은 ml-research 에 둔다 */
   {n:'KV 캐시 사용률 초과', metric:'kv_cache_usage_1m', op:'초과', th:90, dur:1, sev:'주의',
    ws:'ai-service-team', scope:'전체', ch:[], by:null, at:'2026-08-20 10:00:00', fires:[], linked:true, gid:'g1'},
@@ -3606,8 +3629,9 @@ const CATALOG=[
   {k:'gpu_util',       p:'GPU',      t:'가속기 코어 사용률',   u:'%',  sev:'주의', op:'초과', th:90,   on:true},
   /* VRAM은 장치마다 메모리 크기가 달라 KV 캐시 지표를 내지 않는 엔진의 시스템 기본 규칙은 사용률(%)로 본다. 배분받은 VRAM 대비다(정책 6.4 · CON-963).
      사용량(GB)은 카탈로그에 남아 사용자가 직접 규칙을 만들 수 있다. 창은 `PCIe 재전송(1시간)` 처럼 이름 뒤 괄호로 적는다 */
-  {k:'vram_pct',       p:'GPU',      t:'VRAM 사용률', u:'%', sev:'오류', op:'초과', th:90, on:true},
-  {k:'vram_gb',        p:'GPU',      t:'VRAM 사용량',    u:'GB', sev:'오류', op:'초과', th:75,   on:true},
+  /* v0.39 · CON-1583 · VRAM 사용률 · 사용량은 규칙을 만들 때 고르는 목록에서 뺐다(noPick). 이미 만든 규칙은 그대로 동작해 이름 표시용으로 항목은 남긴다(모니터링 정책 6.4) */
+  {k:'vram_pct',       p:'GPU',      t:'VRAM 사용률', u:'%', sev:'오류', op:'초과', th:90, on:true, noPick:true},
+  {k:'vram_gb',        p:'GPU',      t:'VRAM 사용량',    u:'GB', sev:'오류', op:'초과', th:75,   on:true, noPick:true},
   {k:'gpu_temp',       p:'GPU',      t:'가속기 온도',     u:'°C', sev:'오류', op:'초과', th:85,   on:true, hb:'temp'},
   {k:'gpu_power',      p:'GPU',      t:'가속기 전력',     u:'W',  sev:'주의', op:'초과', th:650,  on:true},
   {k:'gpu_xid',        p:'GPU', t:'GPU Xid 오류',   u:'',   sev:'정보', xid:true,            on:true},
@@ -3637,7 +3661,7 @@ const CATALOG=[
   {k:'ttft_p95_ms',    p:'서빙 엔진',   t:'첫 토큰 지연 P95', u:'ms', sev:'주의', op:'초과', th:3000, on:true, hb:'over'},
   {k:'tpot_p99_ms',    p:'서빙 엔진',   t:'토큰당 지연 P99', u:'ms', sev:'주의', op:'초과', th:200,  on:true, hb:'over'},
   {k:'kv_cache_usage', p:'서빙 엔진',   t:'KV 캐시 사용률',  u:'%',  sev:'주의', op:'초과', th:90,   on:true, hb:'room', nocrit:true},
-  /* 1분 평균 키(KV-KEY-1M-1). 시스템 기본 규칙이 이 키를 쓴다(정책 6.4). 서빙 엔진 · 가속기 계열(GPU · NPU) 구분 없이 같은 항목이다 — Furiosa LLM 도 낸다.
+  /* 1분 평균 키(KV-KEY-1M-1). 시스템 기본 규칙이 이 키를 쓴다(정책 6.4). Furiosa LLM 도 값을 내지만 남겨 둔 캐시까지 세어 NPU 배포에는 기본 규칙을 걸지 않는다(v0.39 · 12-29 · 정책 6.4 · CON-1580).
      건전성 반영 배지는 kv_cache_usage 항목에 두고 1분 평균 키에는 두지 않는다. 판정 창은 최근 1분 평균이다(정책 5.2 · CON-1344). 건전성 반영 지표가 아니라 같은 칸 중복 검사도 걸리지 않는다(서버 alert_rule_seed_kv_cache) */
   {k:'kv_cache_usage_1m', p:'서빙 엔진', t:'KV 캐시 사용률(1분 평균)', u:'%', sev:'주의', op:'초과', th:90, on:true},
   {k:'latency_p99_ms', p:'서빙 엔진',   t:'P99 응답 지연',  u:'ms', sev:'주의', op:'초과', th:2000, on:true},
@@ -4530,7 +4554,8 @@ function migRow(nd, p, open){
     + '<td class="num"><span class="rfire-btn'+(open?' on':'')+'">'
     +   '<span class="foldbtn sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></span>'
     +   '<span class="mono">#'+p+'</span></span></td>'
-    + '<td>'+vendorBadge(P.dev)+P.dev+'<span class="mver">MIG 인스턴스 '+P.n+'개</span></td>'
+    /* v0.39 · 부모 장치 ID 를 나누지 않은 GPU 행과 같은 자리 · 모양(보조 글자, 고정폭)으로 둔다(모니터링 정책 4.3 · MON-L01 7.1 · CON-1577) */
+    + '<td>'+vendorBadge(P.dev)+P.dev+(P.id? '<span class="mver mono">'+P.id+'</span>' : '')+'<span class="mver">MIG 인스턴스 '+P.n+'개</span></td>'
     + '<td></td>'
     + '<td class="mono">'+P.vram+' GB</td>'
     + '<td class="mono">'+P.temp+'°C</td>'
@@ -5268,7 +5293,9 @@ function lineChart(title, seedExtra){
           + '<span class="s2"><i></i>'+lg[1]+'</span></div>' : '')
    /* v0.35 · 인프라 차트는 VRAM 실사용률의 산출 방식을 범례 아래 한 줄로 밝힌다. 값과 방식은 서버가 배포마다 준다(정책 5.1) */
    + (title==='인프라' && seedExtra
-      ? '<div class="cnote">VRAM 실사용률 · '+(((DEPM[seedExtra]||{}).vbasis==='kv')? 'KV 캐시 사용률로 대신 보입니다.' : '가중치와 KV 캐시를 합친 실제 사용량입니다.')+'</div>' : '');
+      ? '<div class="cnote">VRAM 실사용률 · '+(((DEPM[seedExtra]||{}).vbasis==='kv')? 'KV 캐시 사용률로 대신 보입니다.' : '가중치와 KV 캐시를 합친 실제 사용량입니다.')
+        /* v0.39 · 12-29 · NPU 배포는 범례에 남겨 둔 캐시 안내를 더한다(정책 5.1 · CON-1580) */
+        + (((DEPS.find(function(x){ return x.n===seedExtra; })||{}).npu)? ' 요청이 끝나도 남겨 둔 캐시를 포함해 표시합니다.' : '')+'</div>' : '');
 }
 
 /* ── 호버 ──────────────────────────────────────────
@@ -5342,7 +5369,8 @@ function perfSec(title, note, items, sub){
           const ins = hit? {cls: hit.sv==='위험'? 'cr' : 'wa', label: hit.sv} : null;
           return '<div class="mcard"><div class="mt">'+x.t
             + (ins? '<span class="hflag '+ins.cls+'">'+ins.label+'</span>' : '')
-            + (x.d? tip(x.d) : '')+'</div>'
+            /* v0.39 · 12-29 · NPU 배포의 KV 캐시 사용률은 남겨 둔 캐시까지 센다. 도움말에 한 문장을 더한다(정책 5.1 · CON-1580) */
+            + (x.d? tip(x.d + ((x.hk==='KV 캐시 사용률' && curDep().npu)? ' 요청이 끝나도 남겨 둔 캐시를 포함해 표시합니다.' : '')) : '')+'</div>'
             + '<div class="mv">'+(x.nodata? '<span class="dash">-</span>' : val)+'</div>'
             + '<div class="mu">'+x.u+'</div></div>';
         }).join('')
@@ -5638,7 +5666,7 @@ document.addEventListener('click', closeMet);
 function metPick(){
   const cur=catItem(RF.metric);
   const list = PROFILES.map(function(p,i){
-    const items=CATALOG.filter(function(c){ return c.p===p; });
+    const items=CATALOG.filter(function(c){ return c.p===p && !c.noPick; });
     if(!items.length) return '';
     return (i>0?'<hr>':'')+'<div class="depgrp-lbl">'+p+'</div>'
       + items.map(function(c){
@@ -6089,7 +6117,7 @@ function resumeRule(i){
 function delRule(i){
   const r=RULES[i];
   /* 규칙을 지우면 등록자만이 아니라 워크스페이스 관리자와 연결된 채널까지
-     알림이 끊긴다. 복구할 수 없어 이름을 다시 입력받는다(공통정책 7.5).
+     알림이 끊긴다. 규칙은 다시 만들 수 있어 입력 없이 확인 알럿만 띄운다(공통정책 7.5 · CON-1578).
      이미 발생한 알림은 규칙의 수명을 따르지 않는다 — 통지 기록이라
      보관 기간까지 남는다(알림 정책 5.5·5.6) */
   const chTxt = r.ch.length? ' 연결된 알림 채널 '+r.ch.length+'개로도 발송되지 않습니다.' : '';
@@ -6098,7 +6126,7 @@ function delRule(i){
   openConfirm('알림 규칙 삭제',
     '<b>'+r.n+'</b>'+jo(r.n,'을')+' 삭제하면 이 조건을 더 이상 감시하지 않으며 복구할 수 없습니다.'+chTxt+' 이미 발생한 알림은 남습니다.'
       + (kids.length? GKIDS_OFF(kids.length) : ''),
-    function(){ kids.forEach(function(k){ k.linked=false; }); RULES.splice(RULES.indexOf(r),1); render(); toast('ok','알림 규칙을 삭제했습니다.'); }, '삭제', null, r.n);
+    function(){ kids.forEach(function(k){ k.linked=false; }); RULES.splice(RULES.indexOf(r),1); render(); toast('ok','알림 규칙을 삭제했습니다.'); }, '삭제'); /* CON-1578 · 입력 없이 실행(공통정책 7.5 · MON-L01 5.2) */
 }
 
 /* ── 탭 4 · 트레이스 ──────────────────────────────
@@ -6674,7 +6702,7 @@ function errBox(){
 }
 
 /* 확인 알럿 · 토스트 — 배포 목업과 같은 규격 */
-/* 이름 재입력 — 복구할 수 없고 다른 사용자의 작업에 영향을 주는 삭제에 둔다(공통정책 7.5).
+/* 확인 알럿 입력 — 공통정책 7.5 기준(CON-1578). 하위 리소스가 함께 지워지면 대상 이름, 복구할 수 없고 다른 사용자에게 영향이 가면 동작 한 단어, 그 밖은 입력 없음.
    알림 규칙은 워크스페이스 관리자가 함께 받고 외부 채널로도 나가므로
    지우면 등록자 말고도 알림이 끊긴다(알림 정책 5.7 · 7.2) */
 let cfExpect='';
