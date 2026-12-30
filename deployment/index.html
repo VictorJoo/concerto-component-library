@@ -1,8 +1,35 @@
 <!--
-  콘체르토 매니저 · 배포 화면 목업 v0.52 (2026-12-23)
+  콘체르토 매니저 · 배포 화면 목업 v0.53 (2026-12-23)
   색·컴포넌트 규격은 워크스페이스 목업 v0.33 를 그대로 따른다. 이 파일에서 토큰을 새로 만들지 않는다.
 
   ── 변경 ────────────────────────────────────────
+  ── v0.53 (2026-12-23) ──
+  · DEP-L01 v0.53 과 같은 버전이다(CON-1569 · CNTO-28 · CNTO-61 · CON-1578).
+  · 상세 모니터링 탭 가속기 메모리 카드를 VRAM 할당량 카드로 바꿨다. 할당량 한 값(GB, 소수 첫째 자리)만 두고 사용량은 두지 않는다(CON-1583). 도움말 `이 배포에 배분된 가속기 메모리의 합입니다.`(DEP-L01 7.6 · CON-1576). 모니터링 배포 성능 탭과 같다.
+  · 확인 알럿 입력을 CON-1578 기준으로 바꿨다. 배포 종료는 「종료」, 강제 삭제는 「삭제」를 입력받고, 외부 배포 등록 해제는 입력 없이 [등록 해제]로 실행한다(공통정책 7.5 · 배포 정책 3.3).
+  · `이 모델은 {요구 가속기}용입니다.` 의 {요구 가속기}를 계열 이름(GPU · NPU)으로 바꿨다. 선택칸 아래 사유와 배포 전 검사 ✕가 같다(DEP-L01 5.3).
+  · 가속기 공유 거절에 시분할 구성 아님을 더했다. `시분할은 단일 서빙, 레플리카 1개, 레플리카당 가속기 1장으로만 배포할 수 있습니다.`
+    데모 바 `공유 거절 사유` 의 `시분할 구성 아님` 으로 본다.
+  · 고른 노드 그룹에 모델 캐싱이 진행 중이면 배포 전 검사 ✕ `고른 노드 그룹에 모델 캐싱이 진행 중입니다.`
+    조치 `캐싱이 끝난 뒤 다시 고르거나 다른 노드 그룹을 골라 주세요.` 데모 바 `노드 그룹 캐싱 중으로 검수` 로 본다(qwen3-32b · h200-b).
+  · 노드 그룹을 고르지 않았는데 캐시 노드 그룹의 가속기 종류를 확인하지 못하면 배포 전 검사 ⚠
+    `캐시 노드 그룹의 가속기 종류를 확인하지 못했습니다. 가속기가 맞지 않으면 배포가 생성 중에 머물 수 있습니다.` 배포는 막지 않는다.
+    데모 바 `캐시 그룹 가속기: 확인 불가` 로 본다(배포 정책 2.3 · DEP-L01 5.3).
+  · 확인 불가 도움말을 주소가 없거나 클러스터 정보를 읽지 못한 경우로 넓혔다(배포 정책 3.1).
+  · 외부 배포가 가리키는 대상 서빙에 준비된 레플리카가 없어 연결 불가일 때 상태 배지 도움말 · 패널 · 상세에
+    `대상 서빙에 준비된 레플리카가 없습니다. 대상 서빙이 실행 중인지 확인해 주세요.` 를 둔다. 샘플 gpt-oss-20b-081valid 다(배포 정책 3.1 · DEP-L01 5.3).
+  · 12-29 추가 반영(같은 v0.53 — CNTO-132 · CNTO-134 · CON-1580).
+    중지됨 배포의 설정 변경은 어느 구간을 바꿔도 재기동 경고를 띄우지 않고 모달 상단 안내 `변경한 설정은 다시 시작할 때 반영됩니다.` 를 둔다.
+    저장하면 상태는 중지됨 그대로이고 완료형 토스트 `설정을 변경했습니다. 다시 시작하면 반영됩니다.` 를 띄운다(DEP-L01 7.7 · REQ-DEP-053 · 배포 정책 2.6).
+    중지됨 샘플 배포의 설정 변경에서 본다.
+    접두 캐시를 한 번도 켜지 않은 배포에서 요청 분배 기준을 권장으로 바꾸거나 직접 설정에서 접두 캐시를 켜면 재기동 경고 · 접수형 토스트가 나오고 생성 중이 된다.
+    자원이 모자라면 중단 후 반영을 따른다(DEP-L01 3장 · REQ-DEP-109 · 7.7 · 배포 정책 2.6 · 4.8). 그 밖의 요청 분배 변경은 지금처럼 재기동 경고가 없다.
+    켠 적이 있는지는 서버가 내려줄 값이다. 목업은 지금 요청 분배에 접두 캐시를 쓰는지로 대신한다. 다시 끌 때의 동작은 정하지 않아 그대로 둔다.
+    NPU 배포 벤치마크 결과 리포트의 KV 캐시 사용률 평균 · 최대 옆에 도움말 `요청이 끝나도 남겨 둔 캐시를 포함해 표시합니다.` 를 둔다(DEP-L01 7.4 · 모니터링 정책 5.1).
+    Furiosa RNGD 샘플 배포의 벤치마크 탭 실행 이력에서 결과를 열어 본다.
+    배포 전 검사 ✕에 클러스터에 없는 가속기 종류를 더했다. `요청한 가속기({종류})가 지금 클러스터에 없습니다.` / 조치 `02 자원에서 다른 가속기 종류를 골라 주세요.`(DEP-L01 5.3 · 배포 정책 2.3 · CNTO-68).
+    02 자원에서 MIG 가속기를 고른 뒤 하단 데모 바 `클러스터 가속기` 를 `MIG 없음` 으로 바꾸고 04 검수로 와서 본다. `감지 안 됨` 이면 이 ✕ 가 아니라 기존 ⚠ 다.
+
   ── v0.52 (2026-12-23) ──
   · DEP-L01 v0.52 와 같은 버전이다.
   · 모델 화면에서 [배포]로 들어오면(model_id) 그 버전을 01 모델에 선택한 채 연다. 사용자가 고른 것과 같게 처리해
@@ -866,7 +893,7 @@
   · 생성될 설정(YAML)은 접어 두고 기본으로 펼치지 않는다. 확인 수단이지 입력 대상이 아니다
 
   ── 종료 ────────────────────────────────────────
-  · 되돌릴 수 없고 호출이 끊기므로 이름을 다시 받는다(7.5).
+  · 되돌릴 수 없고 호출이 끊기므로 「종료」를 입력받는다(공통정책 7.5 · CON-1578).
     함께 끊기는 것(API Key 연결)과 남는 것(모델·가중치)을 구체적으로 밝힌다
   · 진입 버튼은 외곽선(.btn.danger-line), 확인 알럿의 최종 실행만 채움(.btn.danger)
 
@@ -2650,6 +2677,11 @@ body.panel-on .cardgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
   <span class="demo-label" style="margin-left:12px;">노드 그룹 목록:</span>
   <button class="ne on" onclick="setNgEmpty(false,this)">있음</button>
   <button class="ne" onclick="setNgEmpty(true,this)">비어 있음</button>
+  <!-- v0.53 · 검토용 처리. 실제 화면에는 없다 -->
+  <span class="demo-label" style="margin-left:12px;">캐시 그룹 가속기:</span>
+  <button class="cgu on" onclick="setCgUnknown(false,this)">확인됨</button>
+  <button class="cgu" onclick="setCgUnknown(true,this)">확인 불가</button>
+  <button onclick="demoNgCaching()">노드 그룹 캐싱 중으로 검수</button>
   <span class="demo-label" style="margin-left:12px;">같은 모델명 배포:</span>
   <button class="sm2 on" onclick="setSameModel(false,this)">없음</button>
   <button class="sm2" onclick="setSameModel(true,this)">있음</button>
@@ -2713,6 +2745,7 @@ body.panel-on .cardgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
     <option value="SERVING_SHARING_SHARE_INVALID">지분 값 오류</option>
     <option value="SERVING_SHARING_POOL_FULL">공유 가속기 없음</option>
     <option value="SERVING_SHARING_MPS_UNSUPPORTED_SHAPE">MPS 조건 아님</option>
+    <option value="SERVING_SHARING_TIME_SLICING_UNSUPPORTED_SHAPE">시분할 구성 아님</option>
     <option value="SERVING_SHARING_GPU_MEMORY_UNKNOWN">가속기 메모리 알 수 없음</option>
     <option value="SERVING_SHARING_NO_ELIGIBLE_DEVICE">쓸 수 있는 가속기 없음</option>
     <option value="SERVING_SHARING_CHANGE_REQUIRES_REDEPLOY">다시 배포 필요</option>
@@ -2822,7 +2855,8 @@ function gpuTotal(ws){ const w=WSQ[ws]; return w? w.gpu : 0; }
 
 const MODELS=[
  {n:'llama-3.2-1b-instruct', v:'latest', cached:false},
- {n:'qwen3-32b',              v:'v3.6',   cached:true,  kind:'gpu', cg:['h200-a','h100-a']},
+ /* v0.53 · cgIng 는 캐싱이 진행 중인 노드 그룹이다. 검토용 샘플이다 */
+ {n:'qwen3-32b',              v:'v3.6',   cached:true,  kind:'gpu', cg:['h200-a','h100-a'], cgIng:['h200-b']},
  {n:'k-exaone-236b-a23b-nvfp4a16', v:'1.0.0', cached:false, kind:'gpu'},
  {n:'qwen3-6-35b-a3b-fp8', v:'1.0.0', cached:true},
  {n:'qwen3-5-122b-a10b-gptq-int4', v:'1.0.0', cached:false, cs:'캐싱 중'},
@@ -2860,6 +2894,26 @@ function wFree(){
 }
 /* v0.47 · 검토용: 노드 그룹 목록이 비어 오는 구성(설치 구성이 빠진 경우). 실제 화면에는 없다 */
 let NG_EMPTY=false;
+/* v0.53 · 캐시 노드 그룹의 가속기 종류를 확인하지 못한 경우. 검토용 처리다 */
+let CG_UNKNOWN=false;
+function setCgUnknown(v,btn){
+  CG_UNKNOWN=v;
+  document.querySelectorAll('#demoBar .cgu').forEach(function(b){ b.classList.remove('on'); });
+  if(btn) btn.classList.add('on');
+  if(view==='wiz' && wStep===WSTEPS.length-1) dryRun();
+}
+/* v0.53 · 고른 노드 그룹에 캐싱이 진행 중인 검수를 연다. 선택칸은 그 그룹을 막으므로 검수 결과만 흉내 낸다. 검토용 처리다 */
+function demoNgCaching(){
+  if(!canDeploy()) setRole('editor');
+  goDemo('new');
+  if(view!=='wiz') return;
+  WF.ws=WF.ws||'ai-service-team'; WF.model='qwen3-32b'; WF.acc='nvidia-h200';
+  WF.name='qwen3-32b-new'; WF.nameChecked=true;
+  wApplyReq();
+  /* 모델을 맞춘 뒤에 그룹을 넣는다. wApplyReq 는 캐시가 없는 그룹을 비운다 */
+  WF.ng='h200-b'; WF.ngNote=false;
+  wGo(WSTEPS.length-1);
+}
 function setNgEmpty(v,btn){
   NG_EMPTY=v; if(v && WF){ WF.ng=''; }
   document.querySelectorAll('#demoBar .ne').forEach(function(b){ b.classList.remove('on'); });
@@ -2953,6 +3007,8 @@ const DEPS=[
   type:'외부 배포', st:'연결 불가', rep:null, tgt:null, acc:'nvidia-h200', gpu:2, topo:'-',
   owner:'-', at:'2026-07-07 18:36:49', upd:'2026-07-07 21:36:06', health:'-',
   ep:'https://081valid.internal/gpt-oss-20b/v1',
+  /* v0.53 · noRep 는 대상 서빙에 준비된 레플리카가 없어 연결 불가인 경우다. 검토용 값이다 */
+  noRep:true,
   gw:false, host:'', tls:false, auth:false, obs:false, kind:'LLM', keys:[]}
 ];
 
@@ -3047,6 +3103,10 @@ const GWR={
   conn:   {lv:'info', t:GW_CONN}
 };
 const GWR_ORDER=['cfgerr','gwfail','rtfail','delay','rtapply','router','conn'];
+/* v0.53 · 외부 배포 대상 레플리카 없음 사유(배포 정책 3.1 · DEP-L01 5.3). 상태는 연결 불가 그대로다.
+   그 밖의 이유로 연결하지 못한 연결 불가에는 사유를 두지 않는다 */
+const EXT_NOREP='대상 서빙에 준비된 레플리카가 없습니다. 대상 서빙이 실행 중인지 확인해 주세요.';
+function extNoRep(d){ return !!d && d.type==='외부 배포' && d.st==='연결 불가' && !!d.noRep; }
 function gwrKey(d){
   if(!d || d.st!=='정상' || d.type==='외부 배포' || !d.gwr || !d.gwr.length) return '';
   return GWR_ORDER.find(function(k){ return d.gwr.indexOf(k)>=0; }) || '';
@@ -3081,7 +3141,7 @@ const ST_DESC={
  '중지됨':'사용자가 일시중지했습니다. 자원을 점유하지 않습니다.',
  '생성 실패':'기동하지 못했습니다. 설정을 확인하고 다시 시도할 수 있습니다.',
  '삭제 중':'배포를 제거하는 중입니다.',
- '확인 불가':'외부 배포의 상태를 확인할 주소가 없습니다.',
+ '확인 불가':'외부 배포의 상태를 확인할 주소가 없거나, 클러스터 정보를 읽지 못해 상태를 알 수 없습니다.',
  '연결 불가':'외부 배포의 워크로드에 연결할 수 없습니다.'
 };
 
@@ -3286,6 +3346,7 @@ function stBadge(st, withTip, d){
   if(stalled(d)) return '<span class="tip-anchor stwrap">'+b+'<span class="tip">'+ST_DESC[st]+' '+stallText()+'</span></span>';
   /* v0.49 · 게이트웨이 · 요청 분배 사유는 하나만(DEP-L01 5.3) */
   if(gwrKey(d)) return '<span class="tip-anchor stwrap">'+b+'<span class="tip">'+gwrText(gwrKey(d))+'</span></span>';
+  if(extNoRep(d)) return '<span class="tip-anchor stwrap">'+b+'<span class="tip">'+ST_DESC[st]+' '+EXT_NOREP+'</span></span>';
   /* 정상은 사유를 붙이지 않는다. 문제 없는 값에 설명을 달면 볼 것이 없는데 열게 된다
      (워크스페이스 목업이 활성일 때 툴팁을 붙이지 않는 것과 같은 기준) */
   if(!withTip || st==='정상' || !ST_DESC[st]) return b;
@@ -3417,6 +3478,7 @@ function openPanel(i){
       '<button class="btn ghost sm" onclick="openDetail()">상세 열기</button>', false));
   /* v0.40 · 삭제 지연. 강제 삭제는 상세 · 행 메뉴에서 한다 — 패널은 조회 전용이다 */
   if(gwrKey(d)) b.push(gwrBox(d,false));
+  if(extNoRep(d)) b.push(alertBox('crit','',EXT_NOREP,'',false));
   if(stalled(d))
     b.push(alertBox('warn','',stallText(), canForce()? '<button class="btn ghost sm" onclick="openDetail()">상세 열기</button>' : '', false));
   if(d.st==='생성 실패')
@@ -3610,6 +3672,8 @@ function drawDetail(){
    + (stalled(d)? '<div style="margin-bottom:14px">'+alertBox('warn','',stallText(),'',false)+'</div>' : '')
    /* v0.49 · 게이트웨이 · 요청 분배 사유(DEP-L01 5.3). 반영 실패는 다시 저장할 수 있는 역할에 설정 변경을 둔다 */
    + (gwrKey(d)? '<div style="margin-bottom:14px">'+gwrBox(d,true)+'</div>' : '')
+   /* v0.53 · 외부 배포 대상 레플리카 없음(DEP-L01 5.3) */
+   + (extNoRep(d)? '<div style="margin-bottom:14px">'+alertBox('crit','',EXT_NOREP,'',false)+'</div>' : '')
    /* 요약 카드 — 상세에 들어와 탭을 열기 전에 알아야 하는 것만 둔다.
       무엇을 서비스하나 · 어디로 호출하나 · 몇 개 떠 있나.
       아래 본문에서 같은 값을 다시 쓰지 않는다 */
@@ -4000,8 +4064,9 @@ function dMonitor(d){
    + mv('P99 지연 시간','<b>'+(on?(lo?'410':'640'):'-')+'</b>'+(on?'<small> ms</small>':''),'최근 1시간 최대')
    + mv('대기 중인 요청','<b>'+(on?(lo?'0':'3'):'-')+'</b>','실시간'))
    + mv('가속기 코어 사용률','<b>'+(on?(lo?'3.1':'74.2'):'-')+'</b>'+(on?'<small> %</small>':''),'최근 1시간 평균')
-   /* v0.51 · 사용량과 전체를 같은 소수 첫째 자리로 보인다. 전체만 반올림하면 사용량이 전체보다 커 보일 수 있다(DEP-L01 7.6 · CON-1523) */
-   + mv('가속기 메모리','<b>'+(on?'62.4':'-')+'</b>'+(on?'<small> / '+(d.gpu?parseFloat(accVram(d.acc)):0).toFixed(1)+' GB</small>':''),'실시간')
+   /* v0.53 · CON-1576 · CON-1583 · 할당량 한 값만 두고 사용량은 두지 않는다. 서빙 엔진이 미리 잡아 둔 메모리라 요청이 없어도 할당량과 거의 같게 보인다.
+      도움말은 모니터링 배포 성능 탭 VRAM 할당량 카드와 같다(DEP-L01 7.6 · 모니터링 정책 5.1 · 5.2) */
+   + mv('VRAM 할당량','<b>'+(on?(d.gpu?parseFloat(accVram(d.acc)):0).toFixed(1):'-')+'</b>'+(on?'<small> GB</small>':''),'실시간','이 배포에 배분된 가속기 메모리의 합입니다.')
    /* 헬스 카드는 4.0 범위다(v0.35 · 배포 정책 3.4). 점수·구성 지표는 4.1 범위라 안내하지 않는다.
       지표를 받지 못하면 헬스도 판정되지 않는다. 그 자리에 소스 상태 배지와 사유를 둔다 — 값이 왜 - 인지가
       이 카드 한 곳에서 읽힌다(모니터링 정책 5.3) */
@@ -4062,6 +4127,7 @@ function dMonitor(d){
 /* 실행 중은 완료·전체 요청 수로 진행을 알린다 — 오래 걸리는 작업이라 끝났는지 화면에서 봐야 한다(명세 28).
    완료 건은 요약 리포트를 함께 담는다. 이력의 두 값만으로는 판단이 서지 않는다(명세 29) */
 /* v0.49 · 벤치마크 가속기 값. 없으면 - (DEP-L01 7.4) */
+function kvNpuTip(){ return (cur && cur.d && accOf(cur.d.acc).kind==='npu')? tip('요청이 끝나도 남겨 둔 캐시를 포함해 표시합니다.') : ''; }
 function bmV(v,u){ return (v===null || v===undefined || v==='')? '<span class="dash">-</span>' : v+u; }
 const BM=[
   /* 실행자는 중단 권한을 가르는 값이다. 편집자는 본인 실행만 중단한다(배포 정책 7.2).
@@ -4298,8 +4364,9 @@ function openBmRep(ix){
          + '<dt>사용률 최대</dt><dd>'+r.gpu.util.max+' %</dd>'
          /* v0.49 · 2026-11-21 부터 KV 캐시 사용률(%), 그 전 이력은 메모리(GB)다. 값이 없으면 - (DEP-L01 7.4 · CON-1426) */
          + (r.gpu.kv
-            ? '<dt>KV 캐시 사용률 평균</dt><dd>'+bmV(r.gpu.kv.avg,' %')+'</dd>'
-              + '<dt>KV 캐시 사용률 최대</dt><dd>'+bmV(r.gpu.kv.max,' %')+'</dd>'
+            /* v0.53 · 12-29 · NPU 배포는 요청이 끝나도 남겨 둔 캐시까지 세어 높게 남는다. 값 옆 도움말로 알린다(DEP-L01 7.4 · 모니터링 정책 5.1 · CON-1580) */
+            ? '<dt>KV 캐시 사용률 평균'+kvNpuTip()+'</dt><dd>'+bmV(r.gpu.kv.avg,' %')+'</dd>'
+              + '<dt>KV 캐시 사용률 최대'+kvNpuTip()+'</dt><dd>'+bmV(r.gpu.kv.max,' %')+'</dd>'
             : '<dt>메모리 평균</dt><dd>'+bmV(r.gpu.mem && r.gpu.mem.avg,' GB')+'</dd>'
               + '<dt>메모리 최대</dt><dd>'+bmV(r.gpu.mem && r.gpu.mem.max,' GB')+'</dd>')
          + '<dt>전력 평균</dt><dd>'+r.gpu.pw.avg+' W</dd>'
@@ -4773,6 +4840,8 @@ const SHARE_REJ={
   SERVING_SHARING_SHARE_INVALID:'연산 지분이나 메모리 지분을 쓸 수 없습니다. 메모리 지분은 모델을 올릴 만큼 잡아 주세요.',
   SERVING_SHARING_POOL_FULL:'나눠 쓸 가속기가 모자랍니다. 지분을 줄이거나 이 운영룸의 다른 배포를 정리해 주세요.',
   SERVING_SHARING_MPS_UNSUPPORTED_SHAPE:'MPS는 단일 서빙, 레플리카 1개, 레플리카당 가속기 1장으로만 배포할 수 있습니다.',
+  /* v0.53 · 시분할 구성 아님(DEP-L01 5.3 · 배포 정책 4.6) */
+  SERVING_SHARING_TIME_SLICING_UNSUPPORTED_SHAPE:'시분할은 단일 서빙, 레플리카 1개, 레플리카당 가속기 1장으로만 배포할 수 있습니다.',
   SERVING_SHARING_GPU_MEMORY_UNKNOWN:'가속기 메모리를 확인할 수 없어 나눠 쓸 수 없습니다. 가속기 공유를 없음으로 바꾸거나 관리자에게 문의해 주세요.',
   SERVING_SHARING_NO_ELIGIBLE_DEVICE:'이 지분으로 나눠 쓸 가속기를 찾지 못했습니다. 메모리 지분을 바꾸거나 관리자에게 문의해 주세요.',
   SERVING_SHARING_CHANGE_REQUIRES_REDEPLOY:'MPS 설정은 바꿀 수 없습니다. 바꾸려면 배포를 종료한 뒤 다시 만들어 주세요.'
@@ -4856,7 +4925,7 @@ function setSameModel(v,btn){
   DRY=null; demoWiz(3);
 }
 function drySnap(){
-  return [WF.model,WF.acc,WF.topo,WF.rep,WF.gpu,WF.preRep,WF.preGpu,WF.maxLen,WF.name,WF.share,WF.tsInt,WF.mpsComp,WF.mpsMem,WF.ng,CL_ACC,SAME_MODEL].join('|');
+  return [WF.model,WF.acc,WF.topo,WF.rep,WF.gpu,WF.preRep,WF.preGpu,WF.maxLen,WF.name,WF.share,WF.tsInt,WF.mpsComp,WF.mpsMem,WF.ng,CL_ACC,SAME_MODEL,CG_UNKNOWN].join('|');
 }
 function dryRun(){
   dryKey = drySnap();
@@ -4890,12 +4959,23 @@ function dryRun(){
     const q=modelReq(WF.model)||{}, wm=wModelOf();
     /* v0.46 · 마지막 확인으로 다시 본다. 고른 뒤 상태가 바뀔 수 있다(배포 정책 2.3) */
     if(wm && !wm.cached) rows.push({t:'err', s:0, f:'model', m:'노드에 캐싱되지 않은 모델은 배포할 수 없습니다.', d:'모델 화면에서 노드 캐싱을 먼저 해 주세요.'});
-    if(wm && WF.acc && !accOk(wm, WF.acc)) rows.push({t:'err', s:1, f:'acc', m:'이 모델은 '+accReqName(wm)+'용입니다.', d:'가속기 종류를 다시 골라 주세요.'});
+    if(wm && WF.acc && !accOk(wm, WF.acc)) rows.push({t:'err', s:1, f:'acc', m:'이 모델은 '+KIND_LABEL[wm.kind]+'용입니다.', d:'가속기 종류를 다시 골라 주세요.'});
+    /* v0.53 · 12-29 · 고른 가속기 종류가 그 뒤 클러스터에서 사라지면 마지막 확인에서 ✕(배포 정책 2.3 · 4.2 · DEP-L01 5.3 · CNTO-68).
+       02 자원에서 다시 고를 수 있어 조치를 둔다. 하단 데모 바 「클러스터 가속기: MIG 없음」으로 본다(검토용 장치) */
+    /* 가속기가 하나도 감지되지 않으면 이 ✕ 가 아니라 ⚠ 「클러스터 가속기 없음」이다(배포 정책 2.3) */
+    if(WF.acc && CL_ACC!=='none' && accGone(WF.acc)) rows.push({t:'err', s:1, f:'acc', m:'요청한 가속기('+accOf(WF.acc).n+')가 지금 클러스터에 없습니다.', d:'02 자원에서 다른 가속기 종류를 골라 주세요.'});
     /* v0.51 · 노드 그룹을 고르지 않았는데 고른 가속기와 제조사가 같은 노드에 모델 캐시가 없으면 ✕(배포 정책 2.3 · DEP-L01 5.3 · CNTO-61).
        노드 그룹 목록을 읽지 못하면 판정하지 않는다. 모델과 계열이 다른 가속기는 위 ✕ 하나로 둔다 */
-    if(wm && wm.cached && !WF.ng && !NG_EMPTY && WF.acc && accOk(wm, WF.acc) && modelCg(wm).every(function(g){ return ngKind(g)!==accOf(WF.acc).kind; }))
+    /* v0.53 · 캐시 노드 그룹의 가속기 종류를 확인하지 못하면 ✕ 대신 ⚠. 배포는 막지 않는다(배포 정책 2.3 · DEP-L01 5.3 · CNTO-61) */
+    if(CG_UNKNOWN && wm && wm.cached && !WF.ng && !NG_EMPTY && WF.acc && accOk(wm, WF.acc))
+      rows.push({t:'warn', m:'캐시 노드 그룹의 가속기 종류를 확인하지 못했습니다. 가속기가 맞지 않으면 배포가 생성 중에 머물 수 있습니다.', d:''});
+    if(!CG_UNKNOWN && wm && wm.cached && !WF.ng && !NG_EMPTY && WF.acc && accOk(wm, WF.acc) && modelCg(wm).every(function(g){ return ngKind(g)!==accOf(WF.acc).kind; }))
       rows.push({t:'err', s:1, f:'acc', m:(accOf(WF.acc).kind==='npu'? 'Furiosa' : 'NVIDIA')+' 가속기 노드에 모델이 캐싱되어 있지 않습니다.', d:'가속기 종류를 다시 고르거나 모델 화면에서 노드 캐싱을 먼저 해 주세요.'});
-    if(wm && wm.cached && WF.ng && modelCg(wm).indexOf(WF.ng)<0) rows.push({t:'err', s:1, f:'ng', m:'고른 노드 그룹에 모델이 캐싱되어 있지 않습니다.', d:'노드 그룹을 다시 골라 주세요.'});
+    /* v0.53 · 고른 그룹에 캐싱이 진행 중이면 문구를 나눈다(DEP-L01 5.3 · CON-1569) */
+    if(wm && wm.cached && WF.ng && modelCg(wm).indexOf(WF.ng)<0){
+      if((wm.cgIng||[]).indexOf(WF.ng)>=0) rows.push({t:'err', s:1, f:'ng', m:'고른 노드 그룹에 모델 캐싱이 진행 중입니다.', d:'캐싱이 끝난 뒤 다시 고르거나 다른 노드 그룹을 골라 주세요.'});
+      else rows.push({t:'err', s:1, f:'ng', m:'고른 노드 그룹에 모델이 캐싱되어 있지 않습니다.', d:'노드 그룹을 다시 골라 주세요.'});
+    }
     if(q.gpu && (String(WF.gpu)!==String(q.gpu) || (WF.topo==='pd' && String(WF.preGpu)!==String(q.gpu))))
       rows.push({t:'err', s:1, f:(WF.topo==='pd'?'preGpu':'gpu'), m:'레플리카당 가속기 수가 모델 요구 값('+q.gpu+'장)과 다릅니다.'});
     if(q.ctx && ctxTok(WF.maxLen)>q.ctx)
@@ -5470,7 +5550,7 @@ function paneRes(){
          })), WF.acc)
    +     (CL_ACC==='mig'? '<div class="hint">클러스터에 없는 가속기는 고를 수 없습니다.</div>' : '')
    +     (wModelOf() && wModelOf().kind && ACCS.some(function(a){ return !accOk(wModelOf(),a.k); })
-          ? '<div class="hint">이 모델은 '+accReqName(wModelOf())+'용입니다.</div>' : '')
+          ? '<div class="hint">이 모델은 '+KIND_LABEL[wModelOf().kind]+'용입니다.</div>' : '')
    +     (wErrOf('acc')? '<p class="ferr">'+wErrOf('acc')+'</p>' : '')
    +   '</div></div>'
 
@@ -5926,6 +6006,8 @@ function demoShareRej(c){
   goDemo('new');
   if(view!=='wiz') return;
   WF.ws=WF.ws||'ai-service-team'; WF.share='mps'; WF.mpsComp='30'; WF.mpsMem='30';
+  /* v0.53 · 시분할 구성 거절은 시분할로 채운다 */
+  if(SHREJ==='SERVING_SHARING_TIME_SLICING_UNSUPPORTED_SHAPE'){ WF.share='ts'; WF.mpsComp=''; WF.mpsMem=''; }
   WF.name='gpt-oss-20b-mps-new'; WF.nameChecked=true;
   wApplyReq();
   wGo(WSTEPS.length-1);
@@ -5972,7 +6054,7 @@ function restartDep(i){
   openConfirm('배포 재시작','<b>'+d.n+'</b>'+jo(d.n,'을')+' 재시작하면 처리 중인 요청이 중단됩니다.',
     function(){ if(accGone(d.acc)){ toast('cr', accGoneMsg(d.acc)); return; } toast('ok','재시작을 요청했습니다. 처리가 끝나면 알림으로 안내됩니다.'); }, '재시작');
 }
-/* 되돌릴 수 없고 호출이 끊기는 작업은 이름을 다시 받는다(공통정책 7.5) */
+/* 확인 알럿 입력은 공통정책 7.5 기준이다(CON-1578). 종료는 「종료」를 받고, 등록 해제는 호출이 계속돼 입력을 받지 않는다 */
 function delDep(i){
   const d=DEPS[i];
   /* 외부 배포는 콘체르토가 만든 것이 아니라 목록에서 빼는 것이다.
@@ -5980,7 +6062,7 @@ function delDep(i){
   if(d.type==='외부 배포'){
     openConfirm('등록 해제',
       '<b>'+d.n+'</b>'+jo(d.n,'을')+' 목록에서 제거합니다. 실제 워크로드는 클러스터에 그대로 남으며 호출도 계속됩니다.',
-      function(){ toast('ok','등록을 해제했습니다.'); }, '등록 해제', null, d.n);
+      function(){ toast('ok','등록을 해제했습니다.'); }, '등록 해제'); /* CON-1578 · 등록 해제는 목록에서만 빠지고 호출은 계속돼 입력을 받지 않는다(공통정책 7.5 · 배포 정책 3.3) */
     return;
   }
   /* API Key 는 계정 단위로 발급되어 배포에 딸린 것이 아니다(8/19 회의 3.4).
@@ -5994,9 +6076,9 @@ function delDep(i){
       d.st='삭제 중'; d.stalled=false; d.upd=nowStr();
       if(view==='detail') drawDetail(); else render(true);
       toast('ok','배포 종료를 요청했습니다. 처리가 끝나면 알림으로 안내됩니다.');
-    }, '종료', null, d.n);
+    }, '종료', null, '종료'); /* CON-1578 · 버튼의 동작 한 단어를 입력받는다(공통정책 7.5) */
 }
-/* v0.40 · 강제 삭제(배포 정책 3.3 · DEP-L01 5.1 · REQ-DEP-097). 되돌릴 수 없어 배포명을 다시 받는다(공통정책 7.5).
+/* v0.40 · 강제 삭제(배포 정책 3.3 · DEP-L01 5.1 · REQ-DEP-097). 되돌릴 수 없어 「삭제」를 입력받는다(공통정책 7.5 · CON-1578).
    응답으로 바로 끝나는 작업이라 완료형 토스트다(공통정책 7.7) */
 function forceDel(i){
   const d=DEPS[i];
@@ -6008,7 +6090,7 @@ function forceDel(i){
       if(k>=0) DEPS.splice(k,1);
       if(view==='detail') detailBack(); else { closePanel(); cur=null; render(true); }
       toast('ok', n+jo(n,'을')+' 강제 삭제했습니다.');
-    }, '강제 삭제', null, d.n);
+    }, '강제 삭제', null, '삭제'); /* CON-1578 · [강제 삭제]의 동작 단어 「삭제」를 입력받는다(공통정책 7.5) */
 }
 
 /* ===== 화면 전환 ===== */
@@ -6368,6 +6450,10 @@ function openCfg(i){
 function closeCfg(){ document.getElementById('mdCfg').classList.remove('on'); }
 function cSet(k,v){ CFG[k]=v; drawCfg(); }
 
+/* v0.53 · 12-29 · 접두 캐시를 켠 적이 있는지. 켠 적이 있으면 KV 이벤트 발행이 이미 켜져 있어 다시 켜도 재기동이 없다(배포 정책 4.8).
+   kvEv 는 서버가 내려줄 값이다. 목업은 지금 요청 분배에 접두 캐시를 쓰는지로 대신한다 */
+function rwPc(w){ return Object.keys(w||{}).some(function(c){ return w[c].pc && w[c].pc[0]; }); }
+function pcEver(d){ return !!d.kvEv || rwPc(d.rw||rtDef(d.rt||'default', d.topo==='프리필·디코드 분리'?'pd':'single')); }
 /* 바꾼 값이 어느 구간인지 — 저장 버튼 활성과 하단 경고에 쓴다 */
 function cfgChg(){
   const o=cfgDef(cur.d);
@@ -6383,6 +6469,9 @@ function cfgChg(){
     to: String(CFG.timeout).trim()!==String(o.timeout).trim(),
     /* v0.47 · 요청 분배도 재기동이 따르지 않는다(배포 정책 2.6 · 4.8) */
     rtc: CFG.rt!==o.rt || JSON.stringify(CFG.rw)!==JSON.stringify(o.rw),
+    /* v0.53 · 12-29 · 다만 접두 캐시를 한 번도 켜지 않은 배포에서 접두 캐시를 켜면(권장 포함) 모델 서버가 다시 뜬다.
+       재기동 필요로 본다(DEP-L01 3장 · REQ-DEP-109 · 7.7 · 배포 정책 2.6 · 4.8 · CNTO-134) */
+    pcFirst: !pcEver(cur.d) && rwPc(CFG.rw),
     authOn: CFG.auth && !o.auth
   };
 }
@@ -6511,8 +6600,13 @@ function drawCfg(){
 
   /* 재기동이 걸리는 값을 건드렸을 때만 알린다(REQ-DEP-053). 인증은 켜는 방향만(배포 정책 2.6) */
   /* 재기동 필요 값과 함께 바꾼 게이트웨이 값도 다시 기동이 끝날 때 한꺼번에 적용한다(DEP-L01 7.7) */
-  if(chg.rest) h+=alertBox('warn','재기동','저장하면 배포가 다시 기동되며, 그동안 호출이 실패할 수 있습니다.'
-     +((chg.auth||chg.lim||chg.live||chg.to||chg.rtc)?' 함께 바꾼 값도 다시 기동이 끝나면 적용됩니다.':''),'',false);
+  /* v0.53 · 12-29 · 중지됨 배포는 어느 구간을 바꿔도 저장만 하고 기동하지 않는다. 재기동 경고를 두지 않고 모달 상단 안내를 둔다
+     (DEP-L01 7.7 · REQ-DEP-053 · 배포 정책 2.6 · CNTO-132). 할 일이 없는 안내라 닫기 버튼을 두지 않는다 */
+  const stopped = d.st==='중지됨';
+  if(stopped) h = alertBox('info','','변경한 설정은 다시 시작할 때 반영됩니다.','',false) + h;
+  const restart = !stopped && (chg.rest || chg.pcFirst);
+  if(restart) h+=alertBox('warn','재기동','저장하면 배포가 다시 기동되며, 그동안 호출이 실패할 수 있습니다.'
+     +((chg.auth||chg.lim||chg.live||chg.to||(chg.rtc && chg.rest))?' 함께 바꾼 값도 다시 기동이 끝나면 적용됩니다.':''),'',false);
   /* v0.47 · 재기동이 걸리지 않는 값만 바꿨을 때는 안내를 두지 않는다. 정상 배포는 저장하는 동안에도 상태가 정상 그대로다
      (서버 GW-TIMEOUT-PATCH-1 · 배포 정책 2.6). 할 일도 영향도 없어 저장 결과 토스트로 충분하다(공통정책 7.6 · 7.7) */
   if(chg.authOn) h+=alertBox('warn','인증','지금까지 키 없이 호출하던 요청은 더 이상 처리되지 않습니다.','',false);
@@ -6570,6 +6664,10 @@ function submitCfg(){
      새 레플리카를 먼저 띄울 자원이 없어서다. 진행하면 모두 내린 뒤 다시 올리고, 상태는 생성 중으로 보인다 */
   /* 거절은 저장 전에 화면이 판정할 수 없어 버튼을 막지 않고, 모달 상단에 안내한다. 입력값은 그대로 둔다(공통정책 7.4) */
   /* v0.49 · 운영룸 한도 초과는 일시중지해도 다시 시작할 때 같은 한도에 걸려 자원 부족 안내와 나눈다(DEP-L01 5.3 · CNTO-39) */
+  /* v0.53 · 12-29 · 접두 캐시를 처음 켜는 저장도 재기동 필요와 같게 처리한다(자원 부족이면 중단 후 반영 — DEP-L01 7.7). 중지됨 배포는 기동하지 않아 아래 처리를 거치지 않는다 */
+  const stopped = d.st==='중지됨';
+  if(chg.pcFirst && !stopped) chg.rest=true;
+  if(stopped) chg.rest=false;
   if(CFG_QUOTA_REJ && chg.rest){
     CFG.reject='배분 가능한 가속기를 넘어 저장할 수 없습니다. 레플리카 수를 줄여 주세요.'; drawCfg(); return;
   }
@@ -6593,6 +6691,18 @@ function submitCfg(){
   if(chg.rtc){ d.rt=CFG.rt; d.rw=rtClone(CFG.rw); }
   /* v0.49 · 검토용: 다시 저장해 반영되면 반영 실패 사유를 지운다. 요청 분배만 바꾸면 잠시 반영 중 사유를 보인다(DEP-L01 5.3) */
   d.gwr=d.gwr||[];
+  /* v0.53 · 12-29 · 중지됨 배포는 값만 저장하고 상태를 그대로 둔다. 다시 시작할 때 반영된다(배포 정책 2.6 · 3.1 · CNTO-132) */
+  if(stopped){
+    d.tgt=parseInt(CFG.rep)||d.tgt;
+    d.maxLen=CFG.maxLen; d.gpuUtil=CFG.gpuUtil; d.obs=CFG.obs;
+    if(!depMps(d)) d.share = CFG.share==='none'? null : {mode:'ts', int:CFG.tsInt};
+    d.ng = CFG.ng || ''; d.upd=nowStr();
+    toast('ok','설정을 변경했습니다. 다시 시작하면 반영됩니다.');
+    if(view==='detail') drawDetail();
+    render();
+    return;
+  }
+  if(chg.pcFirst) d.kvEv=true;
   if((chg.to||chg.lim) && !chg.rest) d.gwr=d.gwr.filter(function(k){ return k!=='gwfail'; });
   if(chg.rtc && !chg.rest){
     d.gwr=d.gwr.filter(function(k){ return k!=='rtfail'; }).concat(['rtapply']);
