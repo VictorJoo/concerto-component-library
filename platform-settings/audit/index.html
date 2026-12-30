@@ -1,6 +1,18 @@
 <!--
-  콘체르토 매니저 · 플랫폼 설정 | 보안 및 감사 목업 v0.24 (2026-12-01)
+  콘체르토 매니저 · 플랫폼 설정 | 보안 및 감사 목업 v0.25 (2026-12-29)
   색·컴포넌트 규격은 컴포넌트 라이브러리 v0.6 을 따른다. 이 파일에서 토큰을 새로 만들지 않는다.
+
+  ── v0.25 (2026-12-29) ──
+  · SET-AUDIT-L01 v0.25 · 감사로그 정책 v0.25 와 같은 버전이다(CON-1585).
+  · 라이선스 등록 · 변경을 작업 `라이선스 등록·변경`(LICENSE_REGISTERED)으로 따로 둔다. 대상은 `라이선스`다 — 자원이 아니어서다(감사로그 정책 4.1).
+    샘플은 교체 기록이고 내용은 바뀐 항목의 변경 전후다. 처음 등록이면 만료 일시 · 라이선스 종류 · NPU 수 한도 · VRAM 용량 한도 네 항목이다.
+    라이선스 키 · 서명 · 고객 정보는 남기지 않는다(감사로그 정책 4.2). 값은 라이선스 탭 샘플에 맞춘 검토용이다.
+    외부 연동 설정 변경 샘플(설정 변경 · 대상 `외부 연동`)은 그대로 둔다.
+  · CDE 만료 샘플의 내용을 워크스페이스 이름과 만료 일시로 바꿨다. 사유 문장은 두지 않는다 — 무엇이 바뀌었나만 남긴다(감사로그 정책 4.2).
+    작업값 CDE_EXPIRED 는 서버(dev db3ae9c)와 같아 가안 표시를 걷었다.
+
+  ── 12-24 추가 정정 (CON-1578). 버전은 올리지 않는다 ──
+  · 채널 삭제 확인 알럿에서 채널 이름 입력을 뺐다. 채널은 다시 만들 수 있어 입력 없이 [삭제]로 실행한다(공통정책 7.5).
 
   ── v0.24 (2026-12-01) ──
   · SET-AUDIT-L01 v0.24 와 같은 버전이다.
@@ -2450,7 +2462,7 @@ const ACTKO={
      정지는 만료와 동시에 일어나 따로 남길 사건이 아니다 — 만료 하나로 둔다.
      회수는 위의 CDE_RECLAIMED 를 함께 쓴다. 관리자 회수와 동작 이름이 같고
      누가 했는지는 행위자로 가린다(감사 로그 정책 3.3).
-     ⚠ 키 이름은 가안. 백엔드 확인 대상 */
+     v0.25 · 키 이름은 서버와 같다(dev db3ae9c cde_expiry_transition) */
   CDE_EXPIRED:'CDE 만료',
   /* 배치 작업·데이터 반입 — 감사로그 정책 3.3 WORKSPACE `배치 작업 제출·중단` · `데이터 반입`.
      키는 BE 흐름(pageId 3462594669)의 감사 작업값이다. 완료·실패는 기록하지 않는다(정책 2.2) */
@@ -2464,8 +2476,9 @@ const ACTKO={
   DEPLOYMENT_UPDATED:'배포 설정 변경', DEPLOYMENT_RESTARTED:'배포 재시작',
   DEPLOYMENT_STARTED:'배포 시작', DEPLOYMENT_PAUSED:'배포 일시중지',
   /* 시스템 */
-  /* 라이선스·외부 연동 변경은 따로 키를 두지 않는다. 현행 SETTINGS_UPDATED 가 대상으로 갈라
-     이미 남기고 있다(데모 기록의 `외부 연동`) */
+  /* 외부 연동 변경은 따로 키를 두지 않는다. 현행 SETTINGS_UPDATED 가 대상으로 갈라 남긴다(데모 기록의 `외부 연동`).
+     v0.25 · 라이선스 등록 · 변경은 서버가 따로 남긴다(LICENSE_REGISTERED · 감사로그 정책 3.3 SYSTEM · CON-1585) */
+  LICENSE_REGISTERED:'라이선스 등록·변경',
   /* 알림 채널 수정 — 수신 대상 · 최소 심각도가 바뀌면 받는 사람이 달라진다(감사로그 정책 3.3 SYSTEM · SET-INTEG-L01 REQ-056).
      ⚠ 키 이름은 가안. 지금 구현은 채널 수정을 기록하지 않는다 */
   NOTIFICATION_CHANNEL_CREATED:'알림 채널 등록', NOTIFICATION_CHANNEL_UPDATED:'알림 채널 수정', NOTIFICATION_CHANNEL_DELETED:'알림 채널 삭제',
@@ -2500,7 +2513,7 @@ const AUDIT=[
   {at:'2026-08-20 13:51:18', cat:'WORKSPACE', ip:'192.168.1.10', act:'CANCEL_CDE_JOB', who:'bg.kim', name:'김병건', tgt:'cde-job-3f9a21c7', d:'워크스페이스: ai-service-team\nCDE: bg-jupyter-01'},
   /* CDE 가 만료되고 3 일 뒤 회수된 기록 — 행위자 `시스템`, 접속 IP 없음(감사 로그 정책 3.3) */
   {at:'2026-08-16 00:00:02', cat:'WORKSPACE', ip:'', act:'CDE_RECLAIMED', who:'시스템', name:'', tgt:'yj-vscode-01', d:'워크스페이스: ai-service-team\n사유: 만료 후 3일 경과'},
-  {at:'2026-08-13 00:00:03', cat:'WORKSPACE', ip:'', act:'CDE_EXPIRED', who:'시스템', name:'', tgt:'yj-vscode-01', d:'워크스페이스: ai-service-team\n사유: 사용 기간 종료. 접속이 차단되고 연산 파드가 정지되었습니다.'},
+  {at:'2026-08-13 00:00:03', cat:'WORKSPACE', ip:'', act:'CDE_EXPIRED', who:'시스템', name:'', tgt:'yj-vscode-01', d:'워크스페이스: ai-service-team\n만료 일시: 2026-08-13 00:00:00'},
   {at:'2026-08-20 17:23:04', cat:'ACCOUNT', ip:'192.168.1.42', act:'USER_LOGIN_SUCCESS', who:'yj.seong', name:'성유진', tgt:'yj.seong', tuser:'yj.seong', d:'-'},
   {at:'2026-08-20 17:20:41', cat:'DEPLOYMENT', ip:'192.168.1.57', act:'DEPLOYMENT_CREATED', who:'sj.lim', name:'임승주', tgt:'llama-3-2-1b-prod', d:'워크스페이스: ai-service-team'},
   /* 배포 일시중지·시작(감사 로그 정책 3.3 DEPLOYMENT · D-2) */
@@ -2536,6 +2549,8 @@ const AUDIT=[
   /* 룸은 워크스페이스 하위라 WORKSPACE 로 본다. ⚠ 실제 값은 확인 대상이다 */
   /* 비밀 값은 전후를 남기지 않는다. 등록·교체·삭제 중 무엇이 일어났는지만 남긴다(정책 4.2) */
   {at:'2026-08-20 16:58:12', cat:'SYSTEM', ip:'192.168.1.10', act:'SETTINGS_UPDATED', who:'bg.kim', name:'김병건', tgt:'외부 연동', d:'Hugging Face 토큰: 교체'},
+  /* v0.25 · 라이선스 교체. 대상은 라이선스, 내용은 바뀐 항목의 변경 전후다. 키 · 서명 · 고객 정보는 남기지 않는다(감사로그 정책 4.1 · 4.2 · CON-1585) */
+  {at:'2026-08-18 11:20:07', cat:'SYSTEM', ip:'192.168.1.10', act:'LICENSE_REGISTERED', who:'bg.kim', name:'김병건', tgt:'라이선스', d:'만료 일시: 2026-12-31 23:59:59 → 2027-06-30 23:59:59\nNPU 수 한도: 16 → 30'},
   /* 인증 전이라 행위자를 특정할 수 없다 — `-`. 시도가 가해진 계정은 대상이다 */
   {at:'2026-08-20 15:02:30', cat:'ACCOUNT', ip:'203.0.113.88', act:'USER_LOGIN_FAILED', who:'-', name:'', tgt:'admin', d:'사유: 비밀번호 불일치'},
   {at:'2026-08-20 14:31:55', cat:'MODEL', ip:'192.168.1.42', act:'MODEL_DELETED', who:'yj.seong', name:'성유진', tgt:'gemma-4-e4b-it:v1.0.0', tdel:true, d:'-'},
@@ -3663,7 +3678,7 @@ function delCh(i){
   const c=CHANS[i];
   openConfirm('채널 삭제',
     '<b>'+c.n+'</b> 채널을 삭제하면 이 채널로 알림이 가지 않습니다.',
-    function(){ CHANS.splice(i,1); drawChans(); act('채널을 삭제했습니다.'); }, '삭제', null, c.n);
+    function(){ CHANS.splice(i,1); drawChans(); act('채널을 삭제했습니다.'); }, '삭제'); /* CON-1578 · 채널은 다시 만들 수 있어 입력을 받지 않는다(공통정책 7.5) */
 }
 
 function openCh(){ $('mdCh').classList.add('on'); }
